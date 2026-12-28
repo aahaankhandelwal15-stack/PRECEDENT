@@ -267,7 +267,10 @@ async def query(
         trace_record = trace if request.trace else None
 
         # The query_response is already a dict from run_full_pipeline
-        return QueryResponse(**query_response, trace_record=trace_record)
+        # (it already includes a trace_record key).
+        response_payload = dict(query_response)
+        response_payload["trace_record"] = trace_record
+        return QueryResponse(**response_payload)
 
     except Exception as e:
         from app.core.errors import BudgetViolation, ProviderError

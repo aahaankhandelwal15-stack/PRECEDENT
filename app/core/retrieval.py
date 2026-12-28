@@ -35,6 +35,7 @@ from app.core.confidence_scorer import (
 from app.core.errors import ProviderError
 from sqlmodel import Session, select, func
 import re
+import math
 
 
 # ============================================================
@@ -147,11 +148,111 @@ def _infer_focus(question: str) -> str:
 # Chunk Retrieval (FR-2.2, FR-2.3)
 # ============================================================
 
+# Domain synonym expansion used only for retrieval (never to alter grading
+# thresholds). Keeps lexical retrieval working when policy text uses a different
+# but equivalent regulatory term than the question.
+QUERY_SYNONYMS: Dict[str, List[str]] = {
+    "retain": ["maintain", "preserve", "keep", "retention"],
+    "blackout": ["trading", "deal", "trade", "restriction", "restrictions"],
+    "recommendation": ["recommend", "recommends"],
+    "switch": ["change"],
+    "switches": ["change"],
+    "maximum": ["limit", "ceiling", "not exceed"],
+    "allowed": ["permitted", "may", "can"],
+    "superseded": ["revised", "previous", "earlier"],
+    "govern": ["governs", "governing", "applicable"],
+    "fee": ["fees"],
+    "fees": ["fee"],
+    "cash": ["payment", "payments", "banking"],
+    "disclose": ["disclosure", "disclosed"],
+    "mandatory": ["required", "require"],
+    "active": ["current", "effective"],
+    "compliant": ["compliance", "comply"],
+    "higher": ["exceed"],
+    "deadline": ["not later than"],
+    "advance": ["advance"],
+    "long": ["period", "years"],
+    "option": ["mode", "modes"],
+    "options": ["mode", "modes"],
+    "based": ["mode"],
+    "exempt": ["not applicable", "not apply"],
+}
+
+NUMBER_WORDS = {
+    "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+    "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+    "eleven": "11", "twelve": "12",
+}
+
+ENTITY_DOC_PREFIXES = {
+    "research_analyst": "ra_",
+    "investment_adviser": "ia_",
+    "stock_broker": "stockbrokers_",
+}
+
+
+def _morphological_variants(term: str) -> set:
+    """Return simple suffix variants so inflections match in lexical search."""
+    out = set()
+    w = term
+    if len(w) > 5 and w.endswith("ing"):
+        b = w[:-3]
+        out.update([b, b + "e"])
+    if len(w) > 4 and w.endswith("ed"):
+        b = w[:-2]
+        out.update([b, b + "e"])
+    if len(w) > 6 and w.endswith("ation"):
+        out.add(w[:-5])
+    elif len(w) > 5 and w.endswith("tion"):
+        out.update([w[:-4], w[:-3] + "t"])
+    if len(w) > 5 and w.endswith("ment"):
+        out.add(w[:-4])
+    if len(w) > 4 and w.endswith("ies"):
+        out.add(w[:-3] + "y")
+    if len(w) > 4 and w.endswith("es"):
+        out.update([w[:-2], w[:-1]])
+    if len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+        out.add(w[:-1])
+    return {x for x in out if len(x) > 2 and x != term}
+
+
+def _expand_query_terms(terms: set) -> set:
+    """Expand query terms with suffix variants, domain synonyms, and aliases."""
+    expanded = set(terms)
+    extra = set()
+    for t in list(terms):
+        extra |= _morphological_variants(t)
+        if t in QUERY_SYNONYMS:
+            extra.update(QUERY_SYNONYMS[t])
+        if t.endswith("s") and t[:-1] in QUERY_SYNONYMS:
+            extra.update(QUERY_SYNONYMS[t[:-1]])
+    # Common corpus aliases: IAs and RAs (three characters so they are scored).
+    if "investment adviser" in terms or ("investment" in terms and "adviser" in terms):
+        extra.update(["ias", "investment adviser"])
+    if "research analyst" in terms or ("research" in terms and "analyst" in terms):
+        extra.update(["ras", "research analyst"])
+    expanded |= extra
+    return expanded
+
+
+def _relevance_terms(text: str) -> set:
+    """Unigram terms for relevance scoring, with variants and number normalizing."""
+    terms = set()
+    for t in _extract_query_terms(text):
+        if " " in t:
+            continue
+        t = NUMBER_WORDS.get(t, t)
+        terms.add(t)
+        terms |= _morphological_variants(t)
+    return terms
+
+
 def retrieve_chunks(
     session: Session,
     query: str,
     k: int = 5,
     sub_questions: Optional[List[str]] = None,
+    query_context: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[PolicyChunk], List[float]]:
     """
     Retrieve relevant chunks for a query.
@@ -168,6 +269,8 @@ def retrieve_chunks(
         for sq in sub_questions:
             all_terms.update(_extract_query_terms(sq))
 
+    all_terms = _expand_query_terms(all_terms)
+
     # Build query conditions
     conditions = []
     for term in all_terms:
@@ -177,26 +280,102 @@ def retrieve_chunks(
     if not conditions:
         return [], []
 
-    # Combine with OR
+    # Combine with OR. Score ALL matching candidates: an unordered LIMIT can
+    # silently drop relevant chunks from documents ingested later.
     from sqlalchemy import or_
-    stmt = select(PolicyChunk).where(or_(*conditions)).limit(k * 2)
+    stmt = select(PolicyChunk).where(or_(*conditions))
 
     chunks = session.exec(stmt).all()
 
-    # Score by term overlap (simple heuristic)
-    scored_chunks = []
-    for chunk in chunks:
-        score = _compute_overlap_score(chunk.text, all_terms)
-        scored_chunks.append((chunk, score))
+    # Soft entity routing from query context. Skip it when the question itself
+    # compares both entity families.
+    entity_type = (query_context or {}).get("entity_type")
+    combined_query = " ".join([query or ""] + list(sub_questions or [])).lower()
+    if entity_type and "research analyst" in combined_query and "investment adviser" in combined_query:
+        entity_type = None
+
+    # Score candidates with BM25 (replaces IDF-weighted overlap).
+    scored_chunks = _bm25_score_chunks(chunks, all_terms, entity_type=entity_type)
 
     # Sort by score descending
     scored_chunks.sort(key=lambda x: x[1], reverse=True)
+
+    # Drop negligible-score chunks so low-relevance conflict/noise chunks do not
+    # pollute the top-k and trigger false conflict detection. Keep at least one.
+    if scored_chunks:
+        max_score = scored_chunks[0][1]
+        if max_score > 0:
+            cutoff = max_score * 0.2
+            filtered = [(c, s) for (c, s) in scored_chunks if s >= cutoff]
+            if filtered:
+                scored_chunks = filtered
 
     # Return top k
     top_chunks = [c for c, s in scored_chunks[:k]]
     scores = [s for c, s in scored_chunks[:k]]
 
     return top_chunks, scores
+
+
+def _bm25_score_chunks(
+    chunks: List[PolicyChunk],
+    query_terms: set,
+    k1: float = 1.5,
+    b: float = 0.75,
+    status_penalty: float = 0.5,
+    entity_type: Optional[str] = None,
+) -> List[Tuple[PolicyChunk, float]]:
+    """Score chunks with BM25 over the given query terms.
+
+    Returns list of (chunk, score) tuples. Empty input returns [].
+    """
+    if not chunks:
+        return []
+
+    terms = [t for t in query_terms if t and len(t) > 0]
+    if not terms:
+        return [(c, 0.0) for c in chunks]
+
+    # Document lengths (in whitespace tokens)
+    doc_tokens = [re.findall(r"\b\w+\b", (c.text or "").lower()) for c in chunks]
+    doc_lengths = [len(toks) for toks in doc_tokens]
+    n_docs = len(chunks)
+    avgdl = (sum(doc_lengths) / n_docs) if n_docs else 1.0
+    if avgdl <= 0:
+        avgdl = 1.0
+
+    # Document frequency per term (number of docs containing the term)
+    df = {}
+    for term in terms:
+        tl = term.lower()
+        df[term] = sum(1 for c in chunks if tl in (c.text or "").lower())
+
+    entity_prefix = ENTITY_DOC_PREFIXES.get(entity_type) if entity_type else None
+
+    scored = []
+    for idx, chunk in enumerate(chunks):
+        text_lower = (chunk.text or "").lower()
+        dl = doc_lengths[idx]
+        score = 0.0
+        for term in terms:
+            tl = term.lower()
+            # term frequency: count occurrences (phrase-aware via substring count)
+            tf = text_lower.count(tl)
+            n_t = df.get(term, 0)
+            # IDF (BM25 variant, always non-negative)
+            idf = math.log(1.0 + (n_docs - n_t + 0.5) / (n_t + 0.5))
+            denom = tf + k1 * (1.0 - b + b * (dl / avgdl))
+            if denom > 0:
+                score += idf * (tf * (k1 + 1.0)) / denom
+        # Prefer active policy versions over superseded copies.
+        if chunk.status != "active":
+            score *= status_penalty
+        # Soft boost for the entity family requested in the query context.
+        if entity_prefix and (chunk.document_id or "").startswith(entity_prefix):
+            score *= 1.25
+        scored.append((chunk, float(score)))
+
+    return scored
 
 
 def _extract_query_terms(query: str) -> List[str]:
@@ -211,18 +390,29 @@ def _extract_query_terms(query: str) -> List[str]:
     words = re.findall(r'\b\w+\b', query.lower())
     terms = [w for w in words if w not in stop_words and len(w) > 2]
 
+    # Normalize plurals to singular so "employees" matches "Employee"
+    normalized = []
+    for t in terms:
+        normalized.append(t)
+        if len(t) > 3 and t.endswith('s') and not t.endswith('ss'):
+            normalized.append(t[:-1])
+
     # Also extract multi-word phrases (bigrams)
     bigrams = []
     for i in range(len(words) - 1):
         if words[i] not in stop_words and words[i+1] not in stop_words:
             bigrams.append(f"{words[i]} {words[i+1]}")
 
-    return terms + bigrams
+    return normalized + bigrams
 
 
-def _compute_overlap_score(text: str, query_terms: set) -> float:
-    """Simple term overlap scoring."""
+def _compute_overlap_score(text: str, query_terms: set, idf_weights: dict = None) -> float:
+    """Term overlap scoring weighted by inverse document frequency."""
     text_lower = text.lower()
+    if idf_weights:
+        total = sum(idf_weights.get(term, 1.0) for term in query_terms if term in text_lower)
+        max_total = sum(idf_weights.get(term, 1.0) for term in query_terms)
+        return total / max(1.0, max_total)
     matches = sum(1 for term in query_terms if term in text_lower)
     return matches / max(1, len(query_terms))
 
@@ -413,13 +603,16 @@ def assess_evidence_sufficiency(
     covered = 0
     missing = []
 
+    app_by_id = {a.chunk_id: a for a in chunk_applicability}
+
     for sq in sub_questions:
         # Simple keyword matching to see if any chunk covers this sub-question
         sq_terms = set(_extract_query_terms(sq.question))
         has_coverage = False
 
-        for chunk, applicability in zip(filtered_chunks, chunk_applicability):
-            if not applicability.is_authoritative:
+        for chunk in filtered_chunks:
+            applicability = app_by_id.get(chunk.chunk_id)
+            if applicability is None or not applicability.is_authoritative:
                 continue
             chunk_terms = set(_extract_query_terms(chunk.text))
             # Flexible matching: check if any query term is substring of chunk term or vice versa
@@ -459,31 +652,36 @@ def assess_retrieval_relevance(
     query: str,
     retrieved_chunks: List[PolicyChunk],
 ) -> RetrievalRelevance:
-    """Assess how relevant retrieved chunks are to the query."""
+    """Assess how relevant retrieved chunks are to the query.
+
+    Uses unigram coverage with morphological variants and number normalization.
+    Earlier versions divided by the full term set (including multi-word bigrams
+    that almost never match verbatim), which systematically depressed scores
+    for legitimate paraphrased queries.
+    """
     if not retrieved_chunks:
         return RetrievalRelevance(score=0.0, reason="No chunks retrieved")
 
-    query_terms = set(_extract_query_terms(query))
-    total_score = 0.0
+    query_terms = _relevance_terms(query)
+    best_score = 0.0
 
     for chunk in retrieved_chunks:
-        chunk_terms = set(_extract_query_terms(chunk.text))
+        chunk_terms = _relevance_terms(chunk.text)
         overlap = query_terms & chunk_terms
         score = len(overlap) / max(1, len(query_terms))
-        total_score += score
+        if score > best_score:
+            best_score = score
 
-    avg_score = total_score / len(retrieved_chunks)
-
-    if avg_score >= 0.7:
+    if best_score >= 0.7:
         reason = "High relevance - strong term overlap"
-    elif avg_score >= 0.4:
+    elif best_score >= 0.4:
         reason = "Moderate relevance - partial term overlap"
-    elif avg_score > 0:
+    elif best_score > 0:
         reason = "Low relevance - minimal term overlap"
     else:
         reason = "No relevance - no term overlap"
 
-    return RetrievalRelevance(score=avg_score, reason=reason)
+    return RetrievalRelevance(score=best_score, reason=reason)
 
 
 # ============================================================
@@ -605,6 +803,20 @@ def _get_refusal_suggestions(category: RefusalCategory) -> List[str]:
     return suggestions.get(category, [])
 
 
+ENTITY_SPECIFIC_PHRASES = (
+    "my entity", "my firm", "my company", "my organisation",
+    "my organization", "my business", "my institution",
+)
+
+
+def _missing_entity_context(query: str, query_context: Dict[str, Any]) -> bool:
+    """True when the question is entity-specific but no entity context is supplied."""
+    q = (query or "").lower()
+    if any(p in q for p in ENTITY_SPECIFIC_PHRASES):
+        return not (query_context or {}).get("entity_type")
+    return False
+
+
 def _should_short_circuit_to_refusal(
     found: bool,
     empty_corpus: bool,
@@ -704,28 +916,37 @@ async def run_retrieval_pipeline(
         decomposition = decompose_question(query, max_sub_questions=5)
         budget.consume_llm_call(cost=0.001)  # Mock cost
 
-        # Step 2: Retrieve
+        # Step 2: Retrieve (over-fetch so superseded/non-applicable chunks do
+        # not consume all top-k slots before authority filtering).
         budget.assert_llm_calls_limit("retrieve_chunks")
+        fetch_k = max(k * 3, 15)
         chunks, similarities = retrieve_chunks(
-            session, query, k=k, sub_questions=[sq.question for sq in decomposition.sub_questions]
+            session, query, k=fetch_k,
+            sub_questions=[sq.question for sq in decomposition.sub_questions],
+            query_context=query_context,
         )
         budget.consume_llm_call(cost=0.001)
+        sim_by_id = {c.chunk_id: s for c, s in zip(chunks, similarities)}
+
+        # Step 3: Filter by authority/applicability, then take the top-k applicable
+        filtered_all, applicability_all, conflict_flag = filter_chunks_by_authority(
+            chunks, query_context
+        )
+        filtered_chunks = filtered_all[:k]
+        selected_ids = {c.chunk_id for c in filtered_chunks}
+        applicability_list = [a for a in applicability_all if a.chunk_id in selected_ids]
+        flags_applicability = applicability_list if filtered_chunks else applicability_all
 
         # Build trace chunk results
-        for chunk, sim in zip(chunks, similarities):
+        for chunk in filtered_chunks:
             trace_chunks.append({
                 "chunk_id": chunk.chunk_id,
-                "similarity": sim,
+                "similarity": sim_by_id.get(chunk.chunk_id, 0.0),
                 "text_preview": chunk.text[:200],
                 "policy_id": chunk.policy_id,
                 "version": chunk.version,
                 "authority_level": chunk.authority_level,
             })
-
-        # Step 3: Filter by authority/applicability
-        filtered_chunks, applicability_list, conflict_flag = filter_chunks_by_authority(
-            chunks, query_context
-        )
 
         # Step 4: Assess evidence sufficiency
         evidence_sufficiency = assess_evidence_sufficiency(
@@ -733,10 +954,12 @@ async def run_retrieval_pipeline(
         )
 
         # Step 5: Assess retrieval relevance
-        retrieval_relevance = assess_retrieval_relevance(query, chunks)
+        retrieval_relevance = assess_retrieval_relevance(
+            query, filtered_chunks if filtered_chunks else chunks
+        )
 
         # Step 6: Compute authority flags for confidence
-        authority_flags = _aggregate_authority_flags(applicability_list, conflict_flag)
+        authority_flags = _aggregate_authority_flags(flags_applicability, conflict_flag)
 
         # Step 7: Compute retrieval-phase confidence
         confidence = compute_confidence_from_retrieval(
@@ -754,6 +977,8 @@ async def run_retrieval_pipeline(
             evidence_sufficiency=evidence_sufficiency,
             retrieval_relevance=retrieval_relevance,
         )
+        if not should_refuse_early and _missing_entity_context(query, query_context):
+            should_refuse_early, refusal_cat = True, RefusalCategory.INAPPLICABLE_EVIDENCE
 
         # Record conflict in trace failures if detected
         if conflict_flag.has_conflict:
@@ -792,11 +1017,7 @@ async def run_retrieval_pipeline(
             response = FilteredRetrievalResponse(
                 chunks=[c.text for c in filtered_chunks],
                 chunk_ids=[c.chunk_id for c in filtered_chunks],
-                chunk_metadata=[{
-                    "policy_id": c.policy_id,
-                    "version": c.version,
-                    "authority_level": c.authority_level,
-                } for c in filtered_chunks],
+                chunk_metadata=[_chunk_metadata_dict(c) for c in filtered_chunks],
                 found=len(filtered_chunks) > 0,
                 empty_corpus=len(chunks) == 0,
                 conflict_flag=conflict_flag,
@@ -837,11 +1058,7 @@ async def run_retrieval_pipeline(
         response = FilteredRetrievalResponse(
             chunks=[c.text for c in filtered_chunks],
             chunk_ids=[c.chunk_id for c in filtered_chunks],
-            chunk_metadata=[{
-                "policy_id": c.policy_id,
-                "version": c.version,
-                "authority_level": c.authority_level,
-            } for c in filtered_chunks],
+            chunk_metadata=[_chunk_metadata_dict(c) for c in filtered_chunks],
             found=len(filtered_chunks) > 0,
             empty_corpus=len(chunks) == 0,
             conflict_flag=conflict_flag,
@@ -864,6 +1081,23 @@ async def run_retrieval_pipeline(
         })
         # Re-raise to be handled by endpoint
         raise
+
+
+def _chunk_metadata_dict(chunk: PolicyChunk) -> Dict[str, Any]:
+    """Serialize chunk provenance metadata for the response and generation prompt."""
+    return {
+        "policy_id": chunk.policy_id,
+        "version": chunk.version,
+        "authority_level": chunk.authority_level,
+        "document_id": chunk.document_id,
+        "status": chunk.status,
+        "jurisdiction": chunk.jurisdiction,
+        "department": chunk.department,
+        "effective_from": chunk.effective_from.isoformat() if chunk.effective_from else None,
+        "effective_until": chunk.effective_until.isoformat() if chunk.effective_until else None,
+        "supersedes": chunk.supersedes,
+        "superseded_by": chunk.superseded_by,
+    }
 
 
 def _aggregate_authority_flags(

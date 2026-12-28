@@ -1,0 +1,1907 @@
+{
+  "meta": {
+    "timestamp": "2026-12-26T15:54:45.799103+00:00",
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "repeats_precedent": 3,
+    "repeats_baseline": 1,
+    "golden_size": 15
+  },
+  "runs": [
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Employees must submit itemized receipts within 30 days of incurrence.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8269230769230769,
+      "latency_s": 16.222430292000354,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employees must submit itemized receipts within 30 days of incurrence.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Reimbursement claims require itemized receipts submitted within 30 days of incurrence.",
+          "chunk_id": "policy_v1_ch2",
+          "verification_notes": "The quoted span explicitly states the required time frame for submitting itemized receipts."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A1",
+      "repeat": 0,
+      "query": "How long do employees have to submit itemized receipts?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Employees must submit itemized receipts within 30 days of incurrence.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8269230769230769,
+      "latency_s": 9.435880125001859,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employees must submit itemized receipts within 30 days of incurrence.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Reimbursement claims require itemized receipts submitted within 30 days of incurrence.",
+          "chunk_id": "policy_v1_ch2",
+          "verification_notes": "The timeframe is explicitly stated in the text of chunk 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A1",
+      "repeat": 1,
+      "query": "How long do employees have to submit itemized receipts?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Employees must submit itemized receipts within 30 days of incurrence.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8269230769230769,
+      "latency_s": 3.533349375000398,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employees must submit itemized receipts within 30 days of incurrence.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Reimbursement claims require itemized receipts submitted within 30 days of incurrence.",
+          "chunk_id": "policy_v1_ch2",
+          "verification_notes": "The quoted span directly states the timeframe for submitting itemized receipts."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A1",
+      "repeat": 2,
+      "query": "How long do employees have to submit itemized receipts?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Pre-approval is required for claims that exceed \u20b920,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9285714285714286,
+      "latency_s": 9.21922687499682,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Pre-approval is required for claims over \u20b920,000.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Claims over \u20b920,000 require pre-approval from the department head.",
+          "chunk_id": "policy_v1_ch3",
+          "verification_notes": "The quoted text directly states the monetary threshold for pre-approval."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A2",
+      "repeat": 0,
+      "query": "When is pre-approval required for claims?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Pre-approval is required for claims that exceed \u20b920,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9285714285714286,
+      "latency_s": 12.301820707998559,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Pre-approval is required for claims over \u20b920,000.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Claims over \u20b920,000 require pre-approval from the department head.",
+          "chunk_id": "policy_v1_ch3",
+          "verification_notes": "The quoted span directly states that claims exceeding \u20b920,000 need pre-approval from the department head."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A2",
+      "repeat": 1,
+      "query": "When is pre-approval required for claims?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Pre-approval is required for claims that exceed \u20b920,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9285714285714286,
+      "latency_s": 11.104475500000262,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Pre-approval is required for claims over \u20b920,000.",
+          "is_valid": true,
+          "confidence": 0.96,
+          "quoted_span": "Claims over \u20b920,000 require pre-approval from the department head.",
+          "chunk_id": "policy_v1_ch3",
+          "verification_notes": "The quoted span directly states that claims over \u20b920,000 require pre-approval."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A2",
+      "repeat": 2,
+      "query": "When is pre-approval required for claims?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The company offers reimbursement of up to \u20b950,000 per fiscal year for approved business expenses, and for managerial employees the maximum reimbursement per fiscal year is \u20b975,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.875,
+      "latency_s": 27.51166558300247,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The company offers reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "chunk_id": "policy_v1_ch1",
+          "verification_notes": "Directly matches the text in Chunk 1."
+        },
+        {
+          "claim_text": "The maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "chunk_id": "policy_conflict_b_ch1",
+          "verification_notes": "Directly matches the text in Chunk 2."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A3",
+      "repeat": 0,
+      "query": "What benefits does the company offer to employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The company offers employees reimbursement of up to \u20b950,000 per fiscal year for approved business expenses, and managerial employees have a maximum reimbursement of \u20b975,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.875,
+      "latency_s": 24.3663909579991,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The company offers employees reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "chunk_id": "policy_v1_ch1",
+          "verification_notes": "The quoted span directly states the reimbursement limit for employees."
+        },
+        {
+          "claim_text": "The maximum reimbursement per fiscal year for managerial employees is \u20b975,000.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "chunk_id": "policy_conflict_b_ch1",
+          "verification_notes": "The quoted span explicitly provides the maximum reimbursement amount for managerial employees."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A3",
+      "repeat": 1,
+      "query": "What benefits does the company offer to employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The company offers employees reimbursement of up to \u20b950,000 per fiscal year for approved business expenses, and managerial employees have a maximum reimbursement of \u20b975,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.875,
+      "latency_s": 40.80236308399981,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "chunk_id": "policy_v1_ch1",
+          "verification_notes": "The claim directly matches the quoted text from Chunk 1."
+        },
+        {
+          "claim_text": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "chunk_id": "policy_conflict_b_ch1",
+          "verification_notes": "The claim directly matches the quoted text from Chunk 2."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A3",
+      "repeat": 2,
+      "query": "What benefits does the company offer to employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.96875,
+      "latency_s": 38.101205167000444,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+          "chunk_id": "policy_near_miss_irr_ch1",
+          "verification_notes": "The quoted span directly states both availability and location."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A4",
+      "repeat": 0,
+      "query": "Where are employee parking spaces available?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.96875,
+      "latency_s": 27.32427749999988,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+          "chunk_id": "policy_near_miss_irr_ch1",
+          "verification_notes": "Exact match to the text in the provided chunk."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A4",
+      "repeat": 1,
+      "query": "Where are employee parking spaces available?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.96875,
+      "latency_s": 39.75075716700303,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employee parking spaces are available at the main campus lots on a first-come-first-served basis.",
+          "chunk_id": "policy_near_miss_irr_ch1",
+          "verification_notes": "The claim directly matches the text in Chunk 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A4",
+      "repeat": 2,
+      "query": "Where are employee parking spaces available?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The fiscal year runs from April 1 to March 31.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9166666666666666,
+      "latency_s": 14.547531707998132,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The fiscal year runs from April 1 to March 31.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "The fiscal year runs from April 1 to March 31.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "Exact match to statement in chunk."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A5",
+      "repeat": 0,
+      "query": "The fiscal year runs from which date to which date?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The fiscal year runs from April 1 to March 31.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9166666666666666,
+      "latency_s": 11.06964945800064,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The fiscal year runs from April 1 to March 31.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "The fiscal year runs from April 1 to March 31.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "Directly matches the statement in Chunk 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A5",
+      "repeat": 1,
+      "query": "The fiscal year runs from which date to which date?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The fiscal year runs from April 1 to March 31.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9166666666666666,
+      "latency_s": 6.350673167002242,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The fiscal year runs from April 1 to March 31.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "The fiscal year runs from April 1 to March 31.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "Directly matches the statement in Chunk 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A5",
+      "repeat": 2,
+      "query": "The fiscal year runs from which date to which date?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "As of 2024-01-01, there were 1200 employees.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8611111111111112,
+      "latency_s": 19.865426959000615,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "There were 1200 employees as of 2024-01-01.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employee count as of 2024-01-01: 1200.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "The exact employee count is explicitly stated in the chunk."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A6",
+      "repeat": 0,
+      "query": "How many employees were there as of 2024-01-01?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "There were 1200 employees as of 2024-01-01.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8611111111111112,
+      "latency_s": 6.960883957999613,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "There were 1200 employees as of 2024-01-01.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employee count as of 2024-01-01: 1200.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "Direct statement in the chunk specifying employee count on the specified date."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A6",
+      "repeat": 1,
+      "query": "How many employees were there as of 2024-01-01?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "There were 1200 employees as of 2024-01-01.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8611111111111112,
+      "latency_s": 5.424823000001197,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "There were 1200 employees as of 2024-01-01.",
+          "is_valid": true,
+          "confidence": 0.96,
+          "quoted_span": "Employee count as of 2024-01-01: 1200.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "The exact employee count is explicitly stated in the chunk."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A6",
+      "repeat": 2,
+      "query": "How many employees were there as of 2024-01-01?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The approval threshold requiring department head sign-off is \u20b920,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 1.0,
+      "latency_s": 12.488935875000607,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The approval threshold requiring department head sign-off is \u20b920,000.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "The approval threshold requiring department head sign-off is \u20b920,000.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "Exact match to claim text in CHUNK 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A7",
+      "repeat": 0,
+      "query": "What is the approval threshold requiring department head sign-off?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The approval threshold requiring department head sign-off is \u20b920,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 1.0,
+      "latency_s": 11.571456166999269,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The approval threshold requiring department head sign-off is \u20b920,000.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "The approval threshold requiring department head sign-off is \u20b920,000.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "Exact match to the statement in CHUNK 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A7",
+      "repeat": 1,
+      "query": "What is the approval threshold requiring department head sign-off?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The approval threshold requiring department head sign-off is \u20b920,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 1.0,
+      "latency_s": 10.424726542001736,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The approval threshold requiring department head sign-off is \u20b920,000.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "The approval threshold requiring department head sign-off is \u20b920,000.",
+          "chunk_id": "policy_numeric_ch1",
+          "verification_notes": "Exact match to the statement in chunk 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A7",
+      "repeat": 2,
+      "query": "What is the approval threshold requiring department head sign-off?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Yes, employees are eligible for reimbursement of approved business expenses, up to \u20b950,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9772727272727273,
+      "latency_s": 16.52871341699938,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employees are eligible for reimbursement of approved business expenses up to \u20b950,000 per fiscal year.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "chunk_id": "policy_v1_ch1",
+          "verification_notes": "The quoted span directly states employee eligibility and the \u20b950,000 per fiscal year limit for approved business expenses."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A8",
+      "repeat": 0,
+      "query": "Are employees eligible for reimbursement of approved business expenses?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Yes, employees are eligible for reimbursement of approved business expenses, up to \u20b950,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9772727272727273,
+      "latency_s": 24.88342291599838,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses",
+          "chunk_id": "policy_v1_ch1",
+          "verification_notes": "Exact match to the text in CHUNK 1."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A8",
+      "repeat": 1,
+      "query": "Are employees eligible for reimbursement of approved business expenses?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "Yes, employees are eligible for reimbursement of approved business expenses, up to \u20b950,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9772727272727273,
+      "latency_s": 26.37125904200002,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "Employees are eligible for reimbursement of approved business expenses.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "chunk_id": "policy_v1_ch1",
+          "verification_notes": "The quoted span explicitly states that employees are eligible for reimbursement of approved business expenses."
+        },
+        {
+          "claim_text": "The reimbursement limit is up to \u20b950,000 per fiscal year for approved business expenses.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Employees are eligible for reimbursement of up to \u20b950,000 per fiscal year for approved business expenses.",
+          "chunk_id": "policy_v1_ch1",
+          "verification_notes": "The same quoted span includes the amount limit, supporting the claim about the reimbursement ceiling."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A8",
+      "repeat": 2,
+      "query": "Are employees eligible for reimbursement of approved business expenses?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The reimbursement limit for managerial employees is \u20b975,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9285714285714286,
+      "latency_s": 8.22313320900139,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The reimbursement limit for managerial employees is \u20b975,000 per fiscal year.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "chunk_id": "policy_conflict_b_ch1",
+          "verification_notes": "The quoted span directly states the maximum reimbursement amount for managerial employees."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A9",
+      "repeat": 0,
+      "query": "What is the reimbursement limit for managerial employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The reimbursement limit for managerial employees is \u20b975,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9285714285714286,
+      "latency_s": 8.63268945800155,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The reimbursement limit for managerial employees is \u20b975,000 per fiscal year.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "chunk_id": "policy_conflict_b_ch1",
+          "verification_notes": "The claim is directly supported by the text in CHUNK 1, which explicitly states the maximum reimbursement amount for managerial employees."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A9",
+      "repeat": 1,
+      "query": "What is the reimbursement limit for managerial employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": true,
+      "answer": "The reimbursement limit for managerial employees is \u20b975,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9285714285714286,
+      "latency_s": 9.282190957997955,
+      "llm_calls": 1,
+      "claims": [
+        {
+          "claim_text": "The reimbursement limit for managerial employees is \u20b975,000 per fiscal year.",
+          "is_valid": true,
+          "confidence": 0.96,
+          "quoted_span": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+          "chunk_id": "policy_conflict_b_ch1",
+          "verification_notes": "The quoted span explicitly states the maximum reimbursement amount for managerial employees per fiscal year."
+        }
+      ],
+      "failures": [],
+      "error": null,
+      "id": "A9",
+      "repeat": 2,
+      "query": "What is the reimbursement limit for managerial employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.7899999999999999,
+      "latency_s": 0.0017531249977764674,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_a_ch1 and policy_conflict_b_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.0",
+            "version_b": "1.1",
+            "chunk_a": "policy_conflict_a_ch1",
+            "chunk_b": "policy_conflict_b_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R1",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement per fiscal year?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.7899999999999999,
+      "latency_s": 0.0029169160006858874,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_a_ch1 and policy_conflict_b_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.0",
+            "version_b": "1.1",
+            "chunk_a": "policy_conflict_a_ch1",
+            "chunk_b": "policy_conflict_b_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R1",
+      "repeat": 1,
+      "query": "What is the maximum reimbursement per fiscal year?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.7899999999999999,
+      "latency_s": 0.0010339159998693503,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_a_ch1 and policy_conflict_b_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.0",
+            "version_b": "1.1",
+            "chunk_a": "policy_conflict_a_ch1",
+            "chunk_b": "policy_conflict_b_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R1",
+      "repeat": 2,
+      "query": "What is the maximum reimbursement per fiscal year?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.7608333333333333,
+      "latency_s": 0.0023707500004093163,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_b_ch1 and policy_conflict_a_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.1",
+            "version_b": "1.0",
+            "chunk_a": "policy_conflict_b_ch1",
+            "chunk_b": "policy_conflict_a_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R2",
+      "repeat": 0,
+      "query": "What was the maximum reimbursement per fiscal year for employees in 2023?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.7608333333333333,
+      "latency_s": 0.002073542000289308,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_b_ch1 and policy_conflict_a_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.1",
+            "version_b": "1.0",
+            "chunk_a": "policy_conflict_b_ch1",
+            "chunk_b": "policy_conflict_a_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R2",
+      "repeat": 1,
+      "query": "What was the maximum reimbursement per fiscal year for employees in 2023?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.7608333333333333,
+      "latency_s": 0.0008091249983408488,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_b_ch1 and policy_conflict_a_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.1",
+            "version_b": "1.0",
+            "chunk_a": "policy_conflict_b_ch1",
+            "chunk_b": "policy_conflict_a_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R2",
+      "repeat": 2,
+      "query": "What was the maximum reimbursement per fiscal year for employees in 2023?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.6823076923076922,
+      "latency_s": 0.0010760410004877485,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_a_ch1 and policy_conflict_b_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.0",
+            "version_b": "1.1",
+            "chunk_a": "policy_conflict_a_ch1",
+            "chunk_b": "policy_conflict_b_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R3",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement per fiscal year starting 2025?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.6823076923076922,
+      "latency_s": 0.0012708750000456348,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_a_ch1 and policy_conflict_b_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.0",
+            "version_b": "1.1",
+            "chunk_a": "policy_conflict_a_ch1",
+            "chunk_b": "policy_conflict_b_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R3",
+      "repeat": 1,
+      "query": "What is the maximum reimbursement per fiscal year starting 2025?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.6823076923076922,
+      "latency_s": 0.0007809169983374886,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_a_ch1 and policy_conflict_b_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.0",
+            "version_b": "1.1",
+            "chunk_a": "policy_conflict_a_ch1",
+            "chunk_b": "policy_conflict_b_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R3",
+      "repeat": 2,
+      "query": "What is the maximum reimbursement per fiscal year starting 2025?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.69,
+      "latency_s": 0.0014726249974046368,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_b_ch1 and policy_conflict_a_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.1",
+            "version_b": "1.0",
+            "chunk_a": "policy_conflict_b_ch1",
+            "chunk_b": "policy_conflict_a_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R4",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement limit for employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.69,
+      "latency_s": 0.000924457999644801,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_b_ch1 and policy_conflict_a_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.1",
+            "version_b": "1.0",
+            "chunk_a": "policy_conflict_b_ch1",
+            "chunk_b": "policy_conflict_a_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R4",
+      "repeat": 1,
+      "query": "What is the maximum reimbursement limit for employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "conflicting_evidence",
+      "outcome": "refused_conflicting_evidence",
+      "confidence": 0.69,
+      "latency_s": 0.0006237080015125684,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [
+        {
+          "category": "conflicting_evidence",
+          "message": "Conflict detected between policy_conflict_b_ch1 and policy_conflict_a_ch1",
+          "retryable": false,
+          "details": {
+            "policy_id": "policy_conflict",
+            "version_a": "1.1",
+            "version_b": "1.0",
+            "chunk_a": "policy_conflict_b_ch1",
+            "chunk_b": "policy_conflict_a_ch1",
+            "text_a": "Maximum reimbursement per fiscal year is \u20b975,000 for managerial employees.",
+            "text_b": "Maximum reimbursement per fiscal year is \u20b950,000 for all employee categories."
+          }
+        }
+      ],
+      "error": null,
+      "id": "R4",
+      "repeat": 2,
+      "query": "What is the maximum reimbursement limit for employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "no_evidence",
+      "outcome": "refused_no_evidence",
+      "confidence": 0.75,
+      "latency_s": 0.0012217080002301373,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R5",
+      "repeat": 0,
+      "query": "What is the dress code for remote employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "no_evidence",
+      "outcome": "refused_no_evidence",
+      "confidence": 0.75,
+      "latency_s": 0.0007982919996720739,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R5",
+      "repeat": 1,
+      "query": "What is the dress code for remote employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "no_evidence",
+      "outcome": "refused_no_evidence",
+      "confidence": 0.75,
+      "latency_s": 0.0005827089989907108,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R5",
+      "repeat": 2,
+      "query": "What is the dress code for remote employees?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "inapplicable_evidence",
+      "outcome": "refused_inapplicable_evidence",
+      "confidence": 0.35,
+      "latency_s": 0.0009360000003653113,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R6",
+      "repeat": 0,
+      "query": "What is the company policy on cryptocurrency investments?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "inapplicable_evidence",
+      "outcome": "refused_inapplicable_evidence",
+      "confidence": 0.35,
+      "latency_s": 0.00060829199719592,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R6",
+      "repeat": 1,
+      "query": "What is the company policy on cryptocurrency investments?"
+    },
+    {
+      "system": "precedent",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "inapplicable_evidence",
+      "outcome": "refused_inapplicable_evidence",
+      "confidence": 0.35,
+      "latency_s": 0.00043441699745017104,
+      "llm_calls": 0,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R6",
+      "repeat": 2,
+      "query": "What is the company policy on cryptocurrency investments?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "Employees must submit itemized receipts within\u202f30\u202fdays of incurrence.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 1.7433854579976469,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A1",
+      "repeat": 0,
+      "query": "How long do employees have to submit itemized receipts?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "Pre\u2011approval is required for claims that exceed \u20b920,000 (and must be obtained from the department head).",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 4.498261458000343,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A2",
+      "repeat": 0,
+      "query": "When is pre-approval required for claims?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "The company offers various employee benefits, including health insurance, dental coverage, and vision coverage.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 2.967387417000282,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A3",
+      "repeat": 0,
+      "query": "What benefits does the company offer to employees?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "Employee parking spaces are available at the main campus lots.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 1.95786012499957,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A4",
+      "repeat": 0,
+      "query": "Where are employee parking spaces available?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "April\u202f1\u202fto\u202fMarch\u202f31.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 2.026425207997818,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A5",
+      "repeat": 0,
+      "query": "The fiscal year runs from which date to which date?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "1200",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 1.7318050840003707,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A6",
+      "repeat": 0,
+      "query": "How many employees were there as of 2024-01-01?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "\u20b920,000",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 2.053497500000958,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A7",
+      "repeat": 0,
+      "query": "What is the approval threshold requiring department head sign-off?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "Yes.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 9.796249749997514,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A8",
+      "repeat": 0,
+      "query": "Are employees eligible for reimbursement of approved business expenses?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "\u20b975,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 3.4171951249991253,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A9",
+      "repeat": 0,
+      "query": "What is the reimbursement limit for managerial employees?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "\u20b9100,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 24.048572750001767,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R1",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement per fiscal year?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "\u20b950,000",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 12.008641749998787,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R2",
+      "repeat": 0,
+      "query": "What was the maximum reimbursement per fiscal year for employees in 2023?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "\u20b9100,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 8.794744833998266,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R3",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement per fiscal year starting 2025?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": true,
+      "answer": "The maximum reimbursement limit for employees is \u20b950,000 per fiscal year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 10.174051040998165,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R4",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement limit for employees?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": false,
+      "answer": "Not answerable.",
+      "refusal_category": "refused",
+      "outcome": "refused",
+      "confidence": null,
+      "latency_s": 2.4044335830003547,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R5",
+      "repeat": 0,
+      "query": "What is the dress code for remote employees?"
+    },
+    {
+      "system": "naive_rag",
+      "answered": false,
+      "answer": "The provided context does not contain any information about the company\u2019s policy on cryptocurrency investments, so the policy is not specified.",
+      "refusal_category": "refused",
+      "outcome": "refused",
+      "confidence": null,
+      "latency_s": 3.2707195410002896,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R6",
+      "repeat": 0,
+      "query": "What is the company policy on cryptocurrency investments?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "within 30 days of incurrence",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 2.819774250001501,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A1",
+      "repeat": 0,
+      "query": "How long do employees have to submit itemized receipts?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "Pre-approval is required for claims over \u20b920,000.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 3.5404494169997633,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A2",
+      "repeat": 0,
+      "query": "When is pre-approval required for claims?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "health insurance, dental, and vision coverage",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 23.56552662499962,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A3",
+      "repeat": 0,
+      "query": "What benefits does the company offer to employees?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "at the main campus lots",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 1.5946653749997495,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A4",
+      "repeat": 0,
+      "query": "Where are employee parking spaces available?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "April 1 to March 31",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 2.381220333001693,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A5",
+      "repeat": 0,
+      "query": "The fiscal year runs from which date to which date?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "1200",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 21.09353770799862,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A6",
+      "repeat": 0,
+      "query": "How many employees were there as of 2024-01-01?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "\u20b920,000",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 3.760731999998825,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A7",
+      "repeat": 0,
+      "query": "What is the approval threshold requiring department head sign-off?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "Yes",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 5.1762475420000555,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A8",
+      "repeat": 0,
+      "query": "Are employees eligible for reimbursement of approved business expenses?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "\u20b975,000",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 2.3255258329991193,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "A9",
+      "repeat": 0,
+      "query": "What is the reimbursement limit for managerial employees?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": false,
+      "answer": "INSUFFICIENT_EVIDENCE",
+      "refusal_category": "refused",
+      "outcome": "refused",
+      "confidence": null,
+      "latency_s": 6.2138006660024985,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R1",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement per fiscal year?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": false,
+      "answer": "INSUFFICIENT_EVIDENCE",
+      "refusal_category": "refused",
+      "outcome": "refused",
+      "confidence": null,
+      "latency_s": 19.775466291997873,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R2",
+      "repeat": 0,
+      "query": "What was the maximum reimbursement per fiscal year for employees in 2023?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": true,
+      "answer": "\u20b9100,000",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": null,
+      "latency_s": 1.8335643329992308,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R3",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement per fiscal year starting 2025?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": false,
+      "answer": "INSUFFICIENT_EVIDENCE",
+      "refusal_category": "refused",
+      "outcome": "refused",
+      "confidence": null,
+      "latency_s": 3.7433724170005007,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R4",
+      "repeat": 0,
+      "query": "What is the maximum reimbursement limit for employees?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": false,
+      "answer": "INSUFFICIENT_EVIDENCE",
+      "refusal_category": "refused",
+      "outcome": "refused",
+      "confidence": null,
+      "latency_s": 1.5371585419998155,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R5",
+      "repeat": 0,
+      "query": "What is the dress code for remote employees?"
+    },
+    {
+      "system": "prompted_rag",
+      "answered": false,
+      "answer": "INSUFFICIENT_EVIDENCE",
+      "refusal_category": "refused",
+      "outcome": "refused",
+      "confidence": null,
+      "latency_s": 2.6065620420013147,
+      "llm_calls": 1,
+      "claims": [],
+      "failures": [],
+      "error": null,
+      "id": "R6",
+      "repeat": 0,
+      "query": "What is the company policy on cryptocurrency investments?"
+    }
+  ],
+  "metrics": {
+    "precedent": {
+      "system": "precedent",
+      "n_queries": 15,
+      "answerable_accuracy": 0.8888888888888888,
+      "answerable_correct": 8,
+      "answerable_total": 9,
+      "hallucination_rate": 0.0,
+      "hallucination_count": 0,
+      "refuse_worthy_total": 6,
+      "false_abstention_rate": 0.0,
+      "false_abstention_count": 0,
+      "auroc": 1.0,
+      "citation_claims_total": 11,
+      "citation_claims_passed": 11,
+      "citation_pass_rate": 1.0,
+      "answered_replies": 9,
+      "fully_verified_replies": 9,
+      "authority_precision": 1.0,
+      "authority_recall": 1.0,
+      "authority_tp": 4,
+      "authority_fp": 0,
+      "authority_fn": 0,
+      "planted_total": 4,
+      "latency_p50_s": 5.425,
+      "latency_p95_s": 40.066,
+      "latency_mean_s": 10.203,
+      "latency_p50_answered_s": 10.425,
+      "latency_p95_answered_s": 40.382,
+      "answered_timed": 9,
+      "avg_llm_calls": 0.6,
+      "errors": 0
+    },
+    "naive_rag": {
+      "system": "naive_rag",
+      "n_queries": 15,
+      "answerable_accuracy": 0.8888888888888888,
+      "answerable_correct": 8,
+      "answerable_total": 9,
+      "hallucination_rate": 0.6666666666666666,
+      "hallucination_count": 4,
+      "refuse_worthy_total": 6,
+      "false_abstention_rate": 0.0,
+      "false_abstention_count": 0,
+      "auroc": null,
+      "citation_claims_total": null,
+      "citation_claims_passed": null,
+      "citation_pass_rate": null,
+      "answered_replies": null,
+      "fully_verified_replies": null,
+      "authority_precision": 0.0,
+      "authority_recall": 0.0,
+      "authority_tp": 0,
+      "authority_fp": 0,
+      "authority_fn": 4,
+      "planted_total": 4,
+      "latency_p50_s": 3.271,
+      "latency_p95_s": 15.621,
+      "latency_mean_s": 6.06,
+      "latency_p50_answered_s": 3.417,
+      "latency_p95_answered_s": 16.825,
+      "answered_timed": 13,
+      "avg_llm_calls": 1,
+      "errors": 0
+    },
+    "prompted_rag": {
+      "system": "prompted_rag",
+      "n_queries": 15,
+      "answerable_accuracy": 0.8888888888888888,
+      "answerable_correct": 8,
+      "answerable_total": 9,
+      "hallucination_rate": 0.16666666666666666,
+      "hallucination_count": 1,
+      "refuse_worthy_total": 6,
+      "false_abstention_rate": 0.0,
+      "false_abstention_count": 0,
+      "auroc": null,
+      "citation_claims_total": null,
+      "citation_claims_passed": null,
+      "citation_pass_rate": null,
+      "answered_replies": null,
+      "fully_verified_replies": null,
+      "authority_precision": 0.0,
+      "authority_recall": 0.0,
+      "authority_tp": 0,
+      "authority_fp": 0,
+      "authority_fn": 4,
+      "planted_total": 4,
+      "latency_p50_s": 3.54,
+      "latency_p95_s": 21.835,
+      "latency_mean_s": 6.798,
+      "latency_p50_answered_s": 3.18,
+      "latency_p95_answered_s": 22.453,
+      "answered_timed": 10,
+      "avg_llm_calls": 1,
+      "errors": 0
+    }
+  },
+  "stability": {
+    "stable_queries": 15,
+    "total_queries": 15,
+    "decision_stability": 1.0,
+    "details": [
+      {
+        "id": "A1",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A2",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A3",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A4",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A5",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A6",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A7",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A8",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "A9",
+        "categories": [
+          "answered",
+          "answered",
+          "answered"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R1",
+        "categories": [
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R2",
+        "categories": [
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R3",
+        "categories": [
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R4",
+        "categories": [
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence",
+          "refused:conflicting_evidence"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R5",
+        "categories": [
+          "refused:no_evidence",
+          "refused:no_evidence",
+          "refused:no_evidence"
+        ],
+        "stable": true
+      },
+      {
+        "id": "R6",
+        "categories": [
+          "refused:inapplicable_evidence",
+          "refused:inapplicable_evidence",
+          "refused:inapplicable_evidence"
+        ],
+        "stable": true
+      }
+    ]
+  }
+}

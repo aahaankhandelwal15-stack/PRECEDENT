@@ -342,7 +342,7 @@ class NVIDIALLMProvider(LLMProvider):
 
             data = response.json()
             choice = data["choices"][0]
-            content = choice["message"]["content"]
+            content = choice["message"].get("content") or ""  # guard against None from provider
 
             # Extract token usage
             usage = data.get("usage", {})
@@ -519,7 +519,7 @@ class OpenAILLMProvider(LLMProvider):
 
             data = response.json()
             choice = data["choices"][0]
-            content = choice["message"]["content"]
+            content = choice["message"].get("content") or ""  # guard against None from provider
 
             usage = data.get("usage", {})
             tokens_input = usage.get("prompt_tokens", 0)

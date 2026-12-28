@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     llm_api_key: Optional[str] = None
     llm_base_url: Optional[str] = None
     llm_temperature: float = 0.1
-    llm_max_tokens: int = 4096
+    llm_max_tokens: int = 8192
     llm_timeout: float = 30.0
 
     # NVIDIA NIM specific settings

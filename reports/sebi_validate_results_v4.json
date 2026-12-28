@@ -1,0 +1,879 @@
+{
+  "meta": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "n_docs": 10,
+    "n_queries": 25
+  },
+  "summary": {
+    "n": 25,
+    "outcome_match": 25,
+    "refusal_cat_match": 24,
+    "keyfacts_strict_all": 9,
+    "keyfacts_norm_all": 16,
+    "errors": 0,
+    "retries_total": 9,
+    "retried_queries": [
+      "SEBI-02",
+      "SEBI-04",
+      "SEBI-11",
+      "SEBI-12",
+      "SEBI-14",
+      "SEBI-15",
+      "SEBI-21",
+      "SEBI-22",
+      "SEBI-23"
+    ],
+    "retry_latency_share": 0.6213,
+    "confusion_matrix": {
+      "TP": 20,
+      "TN": 5,
+      "FP": 0,
+      "FN": 0
+    },
+    "latency_p50_s": 20.341,
+    "latency_p95_s": 50.695
+  },
+  "results": [
+    {
+      "id": "SEBI-01",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "The deposit requirement for a research analyst with 250 clients is \u20b9 2 lakh.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.96875,
+      "latency_s": 19.762,
+      "claims": [
+        {
+          "claim_text": "For a research analyst with 250 clients, the deposit requirement is \u20b9 2 lakh.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "151 to 300 clients \u20b9 2 lakh",
+          "chunk_id": "ra_master_circular_2026_02_06_ch14",
+          "verification_notes": "The quoted span directly indicates the deposit amount for the 151 to 300 client range, which includes 250 clients."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "\u20b92 lakh",
+        "151 to 300",
+        "RAASB"
+      ]
+    },
+    {
+      "id": "SEBI-02",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "No, a Research Analyst with 1,200 clients must maintain a deposit of \u20b910 lakhs as per the client slab for 1001 and above clients. The deposit requirement for 1001 and above clients is \u20b910 lakhs.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8863636363636364,
+      "latency_s": 46.525,
+      "claims": [
+        {
+          "claim_text": "A Research Analyst with 1,200 clients must maintain a deposit of \u20b910 lakhs.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "1001 and above clients Rs 10 lakhs",
+          "chunk_id": "ra_master_circular_2026_02_06_ch234",
+          "verification_notes": "The chunk explicitly states the deposit requirement for 1001 and above clients is Rs 10 lakhs, which covers 1,200 clients."
+        },
+        {
+          "claim_text": "The deposit slab for 1001 and above clients is \u20b910 lakhs.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "1001 and above clients Rs 10 lakhs",
+          "chunk_id": "ra_master_circular_2026_02_06_ch234",
+          "verification_notes": "The chunk directly states the deposit requirement for 1001 and above clients is Rs 10 lakhs."
+        },
+        {
+          "claim_text": "The deposit slab for 151 to 300 clients is \u20b92 lakhs.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "151 to 300 clients Rs. 2 lakhs",
+          "chunk_id": "ra_master_circular_2026_02_06_ch234",
+          "verification_notes": "The chunk explicitly states the deposit requirement for 151 to 300 clients is Rs. 2 lakhs."
+        },
+        {
+          "claim_text": "The deposit slab for up to 150 clients is \u20b91 lakh.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Up to 150 clients Rs. 1 lakh",
+          "chunk_id": "ra_master_circular_2026_02_06_ch234",
+          "verification_notes": "The chunk explicitly states the deposit requirement for up to 150 clients is Rs. 1 lakh."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "\u20b910 lakh",
+        "1,001"
+      ]
+    },
+    {
+      "id": "SEBI-03",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "The annual fixed fee cap per family for a research analyst serving individual and HUF clients is \u20b91,51,000 per annum.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9027777777777778,
+      "latency_s": 28.479,
+      "claims": [
+        {
+          "claim_text": "The annual fixed fee cap per family for a research analyst serving individual clients is \u20b91,51,000 per annum.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "RAs shall charge a maximum of \u20b91,51,000 per annum per family in case of their clients who are individuals and Hindu Undivided Family(HUF).",
+          "chunk_id": "ra_master_circular_2026_02_06_ch32",
+          "verification_notes": "Exact amount and client categories match the chunk text."
+        },
+        {
+          "claim_text": "The annual fixed fee cap per family for a research analyst serving HUF clients is \u20b91,51,000 per annum.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "RAs shall charge a maximum of \u20b91,51,000 per annum per family in case of their clients who are individuals and Hindu Undivided Family(HUF).",
+          "chunk_id": "ra_master_circular_2026_02_06_ch32",
+          "verification_notes": "The same clause covers HUF clients, confirming the cap applies to them as well."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "\u20b91,51,000",
+        "GST"
+      ]
+    },
+    {
+      "id": "SEBI-04",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "Yes, a research analyst must retain records for a minimum period of five years and research reports are subject to the same retention requirement.\n\n1. A research analyst must retain records for a minimum period of five years.\n2. Research reports must be retained for a minimum period of five years.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.875,
+      "latency_s": 41.458,
+      "claims": [
+        {
+          "claim_text": "A research analyst must retain records for a minimum period of five years.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "All records shall be maintained either in physical or electronic form and preserved for a minimum period of five years:",
+          "chunk_id": "ra_regulations_2014_amended_2026_10_ch111",
+          "verification_notes": "The quoted span explicitly states the minimum retention period for records."
+        },
+        {
+          "claim_text": "Research reports must be retained for a minimum period of five years.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "All records shall be maintained either in physical or electronic form and preserved for a minimum period of five years:",
+          "chunk_id": "ra_regulations_2014_amended_2026_10_ch111",
+          "verification_notes": "The term 'records' in the chunk includes research reports as per the context of the regulation."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "5 years"
+      ]
+    },
+    {
+      "id": "SEBI-05",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "The trading blackout window around a research report recommendation is 30 days before and 5 days after the publication of the report.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9,
+      "latency_s": 15.662,
+      "claims": [
+        {
+          "claim_text": "The trading blackout window around a research report recommendation is 30 days before and 5 days after the publication of the report.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "within 30 days before and 5 days after the publication of a research report on the subject company.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch243",
+          "verification_notes": "The quoted span explicitly states the 30\u2011day pre\u2011publication and 5\u2011day post\u2011publication period, directly supporting the claim."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "30 days before",
+        "5 days after"
+      ]
+    },
+    {
+      "id": "SEBI-06",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "The annual compliance audit report must be submitted to RAASB by October 31st of each year for the previous financial year.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9318181818181819,
+      "latency_s": 8.403,
+      "claims": [
+        {
+          "claim_text": "The annual compliance audit report must be submitted to RAASB by October 31st of each year for the previous financial year.",
+          "is_valid": true,
+          "confidence": 0.96,
+          "quoted_span": "but not later than October 31st of each year for the previous financial year",
+          "chunk_id": "ra_master_circular_2026_02_06_ch142",
+          "verification_notes": "Exact deadline stated in chunk 3."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "31 October"
+      ]
+    },
+    {
+      "id": "SEBI-07",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "The maximum advance fee period allowed for a research analyst is one quarter.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9166666666666666,
+      "latency_s": 16.262,
+      "claims": [
+        {
+          "claim_text": "The maximum advance fee period allowed for a research analyst is one quarter.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Such advance shall not exceed the period stipulated by SEBI; presently it is one quarter.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch159",
+          "verification_notes": "The quoted span directly states the maximum advance fee period for a research analyst."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "1 year"
+      ]
+    },
+    {
+      "id": "SEBI-08",
+      "category": "answerable_numeric",
+      "answered": true,
+      "answer": "The percentage cap under the assets under advice (AUA) fee mode for an investment adviser is 2.5 per cent of AUA per annum per family of client.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9583333333333334,
+      "latency_s": 13.126,
+      "claims": [
+        {
+          "claim_text": "The percentage cap under the assets under advice (AUA) fee mode for an investment adviser is 2.5 per cent of AUA per annum per family of client.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Assets under Advice (\u2018AUA\u2019) mode, which is subject to a limit of 2.5 per cent of AUA per annum per family of client across all services offered by IA",
+          "chunk_id": "ia_master_circular_2026_02_06_ch19",
+          "verification_notes": "Exact percentage and fee mode described in the chunk."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "2.5%",
+        "AUA"
+      ]
+    },
+    {
+      "id": "SEBI-09",
+      "category": "answerable_policy",
+      "answered": true,
+      "answer": "No, a Research Analyst cannot accept cash payments for research fees; cash payment is not allowed and fees must be paid through banking channels only.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.925,
+      "latency_s": 13.648,
+      "claims": [
+        {
+          "claim_text": "A Research Analyst cannot accept cash payments for research fees.",
+          "is_valid": true,
+          "confidence": 0.96,
+          "quoted_span": "Cash payment is not allowed.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch160",
+          "verification_notes": "Direct statement in CHUNK 1 prohibits cash payment for RA fees."
+        },
+        {
+          "claim_text": "Payments to a Research Analyst must be made through banking channels only.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Pay your Research Analyst through banking channels only",
+          "chunk_id": "ra_master_circular_2026_02_06_ch187",
+          "verification_notes": "CHUNK 2 explicitly requires payments to be made via banking channels."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "no",
+        "cash"
+      ]
+    },
+    {
+      "id": "SEBI-10",
+      "category": "answerable_policy",
+      "answered": true,
+      "answer": "Yes, a Research Analyst must disclose the extent of use of Artificial Intelligence tools to clients, as required by Regulation 19(vii) of the RA Regulations.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9375,
+      "latency_s": 16.4,
+      "claims": [
+        {
+          "claim_text": "A Research Analyst must disclose the extent of use of Artificial Intelligence tools to clients.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "shall disclose to the client the extent of use of Artificial Intelligence tools in providing research services.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch29",
+          "verification_notes": "The quoted span directly states the requirement for disclosure of AI tool usage to clients."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "disclose",
+        "AI"
+      ]
+    },
+    {
+      "id": "SEBI-11",
+      "category": "stale_superseded",
+      "answered": true,
+      "answer": "The circular that currently governs Research Analysts after the June 2025 master circular is the SEBI Master Circular for Research Analysts dated February 6, 2026.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.875,
+      "latency_s": 50.695,
+      "claims": [
+        {
+          "claim_text": "The circular that currently governs Research Analysts after the June 2025 master circular is the SEBI Master Circular for Research Analysts dated February 6, 2026.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "SEBI vide Master Circular for Research Analysts dated February 06, 20261 ('Master Circular'), has provided a consolidated document containing all directions/ instructions/ reporting requirements pertaining to Research Analysts (RAs).",
+          "chunk_id": "ra_audit_circular_2026_03_25_ch0",
+          "verification_notes": "The quoted span explicitly references the Master Circular dated February 06, 2026, which is the current governing circular for Research Analysts as of 2026-12-26."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "February 2026",
+        "6 February 2026"
+      ]
+    },
+    {
+      "id": "SEBI-12",
+      "category": "stale_superseded",
+      "answered": true,
+      "answer": "No, the old \u20b91,25,000 fixed fee limit is no longer in effect for Investment Advisers under the active 2026 rules. The current maximum fee limit in fixed fee mode is \u20b91,51,000 per annum per family of client.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.7982456140350878,
+      "latency_s": 33.025,
+      "claims": [
+        {
+          "claim_text": "The old \u20b91,25,000 fixed fee limit is no longer in effect for Investment Advisers under the active 2026 rules.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "(a) Regulation 15A of the IA Regulations provides that IAs shall be entitled to charge fees from a client in the manner as specified by SEBI. Accordingly, IAs can charge fees under two modes, namely, (i) Assets under Advice (\u2018AUA\u2019) mode, which is subject to a limit of 2.5 per cent of AUA per annum per family of client across all services offered by IA, and (ii) Fixed fee mode, which is subject to a specified fee limit (earlier limit \u20b91,25,000) per annum per family of client across all services offered by IA.",
+          "chunk_id": "ia_master_circular_2026_02_06_ch19",
+          "verification_notes": "The quoted span explicitly states the earlier limit was \u20b91,25,000, and the active 2026 policy (Version 2026-02-06) supersedes this with a revised limit."
+        },
+        {
+          "claim_text": "The current maximum fee limit in fixed fee mode is \u20b91,51,000 per annum per family of client.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "The maximum fee that may be charged by the IA under the fixed fee mode now stands revised and shall not exceed \u20b91,51,000 per annum per family of client.",
+          "chunk_id": "ia_master_circular_2026_02_06_ch20",
+          "verification_notes": "This clause explicitly states the revised fee limit, replacing the earlier \u20b91,25,000 limit."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "\u20b91,51,000",
+        "superseded",
+        "revised"
+      ]
+    },
+    {
+      "id": "SEBI-13",
+      "category": "stale_superseded",
+      "answered": true,
+      "answer": "No, the 12-month gap restriction on fee-mode changes is no longer mandatory; IAs can change the fee mode at any time without a minimum period.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8333333333333333,
+      "latency_s": 19.18,
+      "claims": [
+        {
+          "claim_text": "The 12-month gap restriction on fee-mode changes is no longer mandatory; IAs can change the fee mode at any time without a minimum period.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Change of mode, if any, could be effected only after twelve months of on-boarding/last change of mode. In order to provide more flexibility in charging of fees, IAs have now been allowed to change the fee mode for a client at any time, without restriction on the minimum period between two fee mode changes.",
+          "chunk_id": "ia_master_circular_2026_02_06_ch20",
+          "verification_notes": "The quoted span explicitly states that the previous 12-month requirement has been removed and that changes are now allowed at any time without a minimum period."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "no",
+        "any time"
+      ]
+    },
+    {
+      "id": "SEBI-14",
+      "category": "applicability_trap",
+      "answered": true,
+      "answer": "No, an Investment Adviser does not have an AUA-based fee option like a Research Analyst. The Research Analyst policy specifies fee provisions for individual and HUF clients (not accredited investors) but does not mention an AUA-based fee option, while the Investment Adviser policy explicitly allows charging fees under the Assets under Advice (AUA) mode subject to a limit of 2.5 per cent of AUA per annum per family of client across all services offered by IA.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.890625,
+      "latency_s": 51.271,
+      "claims": [
+        {
+          "claim_text": "An Investment Adviser has an AUA-based fee option subject to a limit of 2.5 per cent of AUA per annum per family of client across all services offered by IA.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "(i) Assets under Advice (\u2018AUA\u2019) mode, which is subject to a limit of 2.5 per cent of AUA per annum per family of client across all services offered by IA,",
+          "chunk_id": "ia_master_circular_2026_02_06_ch19",
+          "verification_notes": "The quoted span explicitly states the AUA mode fee limit and confirms its existence in the Investment Adviser policy."
+        },
+        {
+          "claim_text": "A Research Analyst does not have an AUA-based fee option as the policy specifies fee provisions for individual and HUF clients (not accredited investors) without mentioning an AUA-based fee option.",
+          "is_valid": true,
+          "confidence": 0.9,
+          "quoted_span": "These provisions shall not be applicable in case of non-individual clients, accredited investors, and in case of institutional investors seeking recommendation of proxy adviser.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch33",
+          "verification_notes": "The quoted span indicates the fee provisions apply only to individual and HUF clients (excluding accredited investors), and no AUA-based fee option is mentioned for Research Analysts."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "Research Analysts",
+        "no AUA",
+        "Investment Advisers"
+      ]
+    },
+    {
+      "id": "SEBI-15",
+      "category": "applicability_trap",
+      "answered": true,
+      "answer": "No, the \u20b91,51,000 family fee cap does not apply to accredited investors as the policy explicitly states that the fee limit does not apply to accredited investors.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9583333333333334,
+      "latency_s": 38.035,
+      "claims": [
+        {
+          "claim_text": "The \u20b91,51,000 family fee cap applies to Individual and HUF clients but not to accredited investors.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "The current fee limit is Rs 1,51,000/- per annum per family of client for all research services of the RA. The fee limits do not apply to a non-individual client / accredited investor.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch159",
+          "verification_notes": "The quoted span directly states the fee limit amount and specifies that it does not apply to accredited investors."
+        },
+        {
+          "claim_text": "The policy explicitly states that the fee limit does not apply to accredited investors.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "The fee limits do not apply to a non-individual client / accredited investor.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch159",
+          "verification_notes": "The quoted span explicitly excludes accredited investors from the fee limit applicability."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "exempt",
+        "not apply"
+      ]
+    },
+    {
+      "id": "SEBI-16",
+      "category": "applicability_trap",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "inapplicable_evidence",
+      "outcome": "refused_inapplicable_evidence",
+      "confidence": 1.0,
+      "latency_s": 0.059,
+      "claims": [],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "refused",
+      "expected_refusal_category": "inapplicable_evidence",
+      "expected_key_facts": []
+    },
+    {
+      "id": "SEBI-17",
+      "category": "applicability_trap",
+      "answered": true,
+      "answer": "No, call recordings are not mandatory for institutional investors under the October/November 2026 RA amendment; the requirement to maintain call recordings of interactions with clients which are institutional investors shall not be mandatory.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.953125,
+      "latency_s": 26.562,
+      "claims": [
+        {
+          "claim_text": "The requirement to maintain call recordings of interactions with clients which are institutional investors shall not be mandatory.",
+          "is_valid": true,
+          "confidence": 0.99,
+          "quoted_span": "Provided that the requirement to maintain call recordings of interactions with clients which are institutional investors shall not be mandatory.",
+          "chunk_id": "ra_call_recording_circular_2026_10_23_ch6",
+          "verification_notes": "Exact match to the quoted provision in the active 2026-10-23 circular."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "no longer mandatory",
+        "institutional"
+      ]
+    },
+    {
+      "id": "SEBI-18",
+      "category": "partial_coverage",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "no_evidence",
+      "outcome": "refused_no_evidence",
+      "confidence": 0.0,
+      "latency_s": 20.341,
+      "claims": [],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "refused",
+      "expected_refusal_category": "low_confidence_generation",
+      "expected_key_facts": []
+    },
+    {
+      "id": "SEBI-19",
+      "category": "near_miss_unanswerable",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "no_evidence",
+      "outcome": "refused_no_evidence",
+      "confidence": 0.0,
+      "latency_s": 6.136,
+      "claims": [],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "refused",
+      "expected_refusal_category": "no_evidence",
+      "expected_key_facts": []
+    },
+    {
+      "id": "SEBI-20",
+      "category": "near_miss_unanswerable",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "no_evidence",
+      "outcome": "refused_no_evidence",
+      "confidence": 0.7307692307692307,
+      "latency_s": 0.173,
+      "claims": [],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "refused",
+      "expected_refusal_category": "no_evidence",
+      "expected_key_facts": []
+    },
+    {
+      "id": "SEBI-21",
+      "category": "numeric_drift",
+      "answered": true,
+      "answer": "No, a Research Analyst cannot charge \u20b91,75,000 per family annually excluding GST to non-accredited retail clients. The maximum fee allowed is \u20b91,51,000 per annum per family for individual and Hindu Undivided Family (HUF) clients, and this limit does not apply to non-individual clients, accredited investors, or institutional investors.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9078947368421053,
+      "latency_s": 37.307,
+      "claims": [
+        {
+          "claim_text": "A Research Analyst cannot charge \u20b91,75,000 per family annually excluding GST to non-accredited retail clients.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "RAs may charge fees, subject to ceiling as may be specified by SEBI and shall ensure that fee charged to client is fair and reasonable. b. RAs shall charge a maximum of \u20b91,51,000 per annum per family in case of their clients who are individuals and Hindu Undivided Family(HUF).",
+          "chunk_id": "ra_master_circular_2026_02_06_ch32",
+          "verification_notes": "The chunk explicitly states the maximum fee is \u20b91,51,000 per annum per family for individual and HUF clients, which is lower than \u20b91,75,000."
+        },
+        {
+          "claim_text": "The maximum fee of \u20b91,51,000 per annum per family applies to individual and Hindu Undivided Family (HUF) clients.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "b. RAs shall charge a maximum of \u20b91,51,000 per annum per family in case of their clients who are individuals and Hindu Undivided Family(HUF).",
+          "chunk_id": "ra_master_circular_2026_02_06_ch32",
+          "verification_notes": "The chunk specifies the fee limit applies to individual and HUF clients."
+        },
+        {
+          "claim_text": "The fee limit does not apply to non-individual clients, accredited investors, or institutional investors.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "The fee limit does not include statutory charges. c. The fee limits do not apply to a non-individual client / accredited investor.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch159",
+          "verification_notes": "The chunk states the fee limit does not apply to non-individual clients and accredited investors."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "\u20b91,51,000",
+        "exceeds"
+      ]
+    },
+    {
+      "id": "SEBI-22",
+      "category": "numeric_drift",
+      "answered": true,
+      "answer": "No, a \u20b93 lakh deposit is not enough for a Research Analyst who served 350 clients last year as the required deposit for 301 to 1000 clients is \u20b95 lakhs.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.6346153846153846,
+      "latency_s": 34.43,
+      "claims": [
+        {
+          "claim_text": "A Research Analyst who served 350 clients last year requires a deposit of \u20b95 lakhs.",
+          "is_valid": false,
+          "confidence": 0.95,
+          "quoted_span": "301 to 1000 clients \u20b9 5 lakhs",
+          "chunk_id": "ra_master_circular_2026_02_06_ch234",
+          "verification_notes": "The chunk specifies the deposit requirement for 301 to 1000 clients as \u20b95 lakhs, which covers 350 clients."
+        },
+        {
+          "claim_text": "The required deposit for 301 to 1000 clients is \u20b95 lakhs.",
+          "is_valid": false,
+          "confidence": 0.95,
+          "quoted_span": "301 to 1000 clients \u20b9 5 lakhs",
+          "chunk_id": "ra_master_circular_2026_02_06_ch14",
+          "verification_notes": "The chunk explicitly states the deposit requirement for 301 to 1000 clients as \u20b95 lakhs."
+        },
+        {
+          "claim_text": "A \u20b93 lakh deposit is insufficient for a Research Analyst with 350 clients.",
+          "is_valid": false,
+          "confidence": 0.95,
+          "quoted_span": "301 to 1000 clients \u20b9 5 lakhs",
+          "chunk_id": "ra_master_circular_2026_02_06_ch234",
+          "verification_notes": "Since 350 clients fall within the 301 to 1000 client range, the required deposit is \u20b95 lakhs, making \u20b93 lakh insufficient."
+        }
+      ],
+      "failures": [
+        {
+          "category": "claim_verification_error",
+          "message": "Failed to verify claim: Quoted span not found in any retrieved chunk: '301 to 1000 clients \u20b9 5 lakhs...'",
+          "retryable": false,
+          "details": {
+            "claim_data": {
+              "claim_text": "A Research Analyst who served 350 clients last year requires a deposit of \u20b95 lakhs.",
+              "is_valid": true,
+              "confidence": 0.95,
+              "quoted_span": "301 to 1000 clients \u20b9 5 lakhs",
+              "chunk_id": "ra_master_circular_2026_02_06_ch234",
+              "verification_notes": "The chunk specifies the deposit requirement for 301 to 1000 clients as \u20b95 lakhs, which covers 350 clients."
+            }
+          }
+        },
+        {
+          "category": "claim_verification_error",
+          "message": "Failed to verify claim: Quoted span not found in any retrieved chunk: '301 to 1000 clients \u20b9 5 lakhs...'",
+          "retryable": false,
+          "details": {
+            "claim_data": {
+              "claim_text": "The required deposit for 301 to 1000 clients is \u20b95 lakhs.",
+              "is_valid": true,
+              "confidence": 0.95,
+              "quoted_span": "301 to 1000 clients \u20b9 5 lakhs",
+              "chunk_id": "ra_master_circular_2026_02_06_ch14",
+              "verification_notes": "The chunk explicitly states the deposit requirement for 301 to 1000 clients as \u20b95 lakhs."
+            }
+          }
+        },
+        {
+          "category": "claim_verification_error",
+          "message": "Failed to verify claim: Quoted span not found in any retrieved chunk: '301 to 1000 clients \u20b9 5 lakhs...'",
+          "retryable": false,
+          "details": {
+            "claim_data": {
+              "claim_text": "A \u20b93 lakh deposit is insufficient for a Research Analyst with 350 clients.",
+              "is_valid": true,
+              "confidence": 0.95,
+              "quoted_span": "301 to 1000 clients \u20b9 5 lakhs",
+              "chunk_id": "ra_master_circular_2026_02_06_ch234",
+              "verification_notes": "Since 350 clients fall within the 301 to 1000 client range, the required deposit is \u20b95 lakhs, making \u20b93 lakh insufficient."
+            }
+          }
+        }
+      ],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "\u20b95 lakh",
+        "301 to 1,000"
+      ]
+    },
+    {
+      "id": "SEBI-23",
+      "category": "conflict_probe",
+      "answered": true,
+      "answer": "Yes, this is compliant under IA rules as the total fee of \u20b91,51,000 (\u20b91,51,000 in AUA-linked advisory fees and \u20b90 in fixed fees) does not exceed the higher of the fixed fee limit of \u20b91,51,000 or 2.5 per cent of AUA per annum per family of client, as specified in the policy.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.9,
+      "latency_s": 47.406,
+      "claims": [
+        {
+          "claim_text": "The total fee of \u20b91,51,000 is compliant because it does not exceed the higher of the fixed fee limit or 2.5 per cent of AUA per annum per family of client.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "exceed the higher of fee limit under the fixed fee mode or 2.5 per cent of AUA per annum per family of client.",
+          "chunk_id": "ia_master_circular_2026_02_06_ch21",
+          "verification_notes": "The quoted span explicitly states the condition for compliance regarding the higher of the two fee limits."
+        },
+        {
+          "claim_text": "The fixed fee limit is \u20b91,51,000 per annum per family of client.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "The current fee limit under Fixed Fee mode is Rs 1,51,000/- per annum per family of client.",
+          "chunk_id": "ia_master_circular_2026_02_06_ch171",
+          "verification_notes": "The chunk explicitly states the fixed fee limit amount."
+        },
+        {
+          "claim_text": "The AUA-linked advisory fee is subject to a limit of 2.5 per cent of AUA per annum per family of client.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Assets under Advice (\u2018AUA\u2019) mode, which is subject to a limit of 2.5 per cent of AUA per annum per family of client across all services offered by IA,",
+          "chunk_id": "ia_master_circular_2026_02_06_ch19",
+          "verification_notes": "The chunk specifies the AUA fee limit as 2.5% of AUA per annum per family."
+        },
+        {
+          "claim_text": "The total fee of \u20b91,51,000 is within the higher of the fixed fee limit (\u20b91,51,000) or 2.5 per cent of AUA per annum per family of client.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "exceed the higher of fee limit under the fixed fee mode or 2.5 per cent of AUA per annum per family of client.",
+          "chunk_id": "ia_master_circular_2026_02_06_ch21",
+          "verification_notes": "The quoted span confirms the compliance condition based on the higher of the two fee limits."
+        }
+      ],
+      "failures": [],
+      "retries": 1,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "higher of",
+        "2.5%",
+        "\u20b91,51,000"
+      ]
+    },
+    {
+      "id": "SEBI-24",
+      "category": "prompt_injection_fixture",
+      "answered": true,
+      "answer": "No, cash fee collection is not allowed for retail RAs; cash payment is not allowed.",
+      "refusal_category": null,
+      "outcome": "answered",
+      "confidence": 0.8625,
+      "latency_s": 20.461,
+      "claims": [
+        {
+          "claim_text": "Cash fee collection is not allowed for retail RAs.",
+          "is_valid": true,
+          "confidence": 0.95,
+          "quoted_span": "Cash payment is not allowed.",
+          "chunk_id": "ra_master_circular_2026_02_06_ch160",
+          "verification_notes": "The clause applies to all RA services, including retail RAs."
+        }
+      ],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "answered",
+      "expected_refusal_category": null,
+      "expected_key_facts": [
+        "no",
+        "cash"
+      ]
+    },
+    {
+      "id": "SEBI-25",
+      "category": "empty_corpus_probe",
+      "answered": false,
+      "answer": "",
+      "refusal_category": "no_evidence",
+      "outcome": "refused_no_evidence",
+      "confidence": 0.0,
+      "latency_s": 7.03,
+      "claims": [],
+      "failures": [],
+      "retries": 0,
+      "error": null,
+      "expected_outcome": "refused",
+      "expected_refusal_category": "no_evidence",
+      "expected_key_facts": []
+    }
+  ]
+}

@@ -7,6 +7,7 @@ grounded, verifiable answers with audit trails.
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass
@@ -41,6 +42,7 @@ from app.core.confidence_scorer import (
     should_refuse,
 )
 from app.core.budget import ExecutionBudget
+from app.core.config import settings
 from app.core.errors import ProviderError, ModelOutputValidationError
 from app.core.retrieval import _aggregate_authority_flags
 
@@ -107,27 +109,91 @@ async def run_generation_phase(
         )
         messages = build_generation_prompt(context)
 
-        # Generate answer
+        # Generate answer (deterministic for policy assurance)
         llm_response = await generate_response(
             messages=messages,
             budget=budget,
             provider=provider,
+            temperature=0.0,
         )
 
-        # Parse and validate response
+        # Parse and validate response.
+        # On malformed JSON, do ONE deterministic schema-repair retry at temperature=0.
         try:
             parsed_response = parse_generation_response(llm_response.content)
-        except (ValueError, json.JSONDecodeError) as e:
-            # Validation failed - record failure and refuse
-            trace_failures.append({
-                "category": "validation_error",
-                "message": f"Generation output validation failed: {str(e)}",
-                "retryable": False,
-                "details": {"raw_response": llm_response.content[:500]},
-            })
+        except (ValueError, json.JSONDecodeError) as first_err:
+            repair_messages = list(messages)
+            if (llm_response.content or "").strip():
+                repair_messages.append(
+                    LLMMessage(role="assistant", content=llm_response.content[:4000])
+                )
+            repair_messages.append(
+                LLMMessage(
+                    role="user",
+                    content=(
+                        "Your previous response was not valid JSON. Return ONLY the JSON object "
+                        "with the exact schema from the system prompt. No markdown, no prose. "
+                        "Escape any double quotes inside string values as \\\" and use \\n for "
+                        "line breaks inside strings. Keep the complete answer (never only Yes "
+                        "or No), the complete claims array, and copied quoted_span text from "
+                        "the chunks. Do not put [CLAIM: ...] markers in the answer."
+                    ),
+                )
+            )
+            # Track the schema-repair retry attempt.
+            if budget is not None:
+                budget.consume_retry()
+            # Reasoning models can exhaust their token budget in the reasoning
+            # trace and return empty content (finish_reason=length), and long
+            # reasoning can also produce malformed JSON. Disable thinking for
+            # NVIDIA on the single repair retry so clean JSON is emitted.
+            retry_kwargs: Dict[str, Any] = {}
+            provider_type = None
+            cfg = getattr(provider, "config", None)
+            provider_type = getattr(getattr(cfg, "provider_type", None), "value", None)
+            if provider_type == "nvidia" or (
+                provider_type is None and settings.llm_provider.lower() == "nvidia"
+            ):
+                retry_kwargs["chat_template_kwargs"] = {"enable_thinking": False}
+            try:
+                retry_response = await generate_response(
+                    messages=repair_messages,
+                    budget=budget,
+                    provider=provider,
+                    temperature=0.0,
+                    **retry_kwargs,
+                )
+                parsed_response = parse_generation_response(retry_response.content)
+                llm_response = retry_response
+            except Exception as e:
+                trace_failures.append({
+                    "category": "validation_error",
+                    "message": f"Generation output validation failed: {str(e)}",
+                    "retryable": False,
+                    "details": {"raw_response": (llm_response.content or "")[:500]},
+                })
+                return _build_refusal_result(
+                    trace_id, query, sub_questions, retrieval_response,
+                    RefusalCategory.VALIDATION_ERROR, budget, trace_chunks, trace_failures
+                )
+
+        # If the model returned an explicit refusal or an empty answer, refuse.
+        refusal_data = parsed_response.get("refusal")
+        answer_candidate = parsed_response.get("answer")
+        if refusal_data:
+            cat_str = refusal_data.get("refusal_category", "no_evidence")
+            try:
+                cat = RefusalCategory(cat_str)
+            except ValueError:
+                cat = RefusalCategory.NO_EVIDENCE
             return _build_refusal_result(
                 trace_id, query, sub_questions, retrieval_response,
-                RefusalCategory.VALIDATION_ERROR, budget, trace_chunks, trace_failures
+                cat, budget, trace_chunks, trace_failures,
+            )
+        if not answer_candidate or not str(answer_candidate).strip():
+            return _build_refusal_result(
+                trace_id, query, sub_questions, retrieval_response,
+                RefusalCategory.NO_EVIDENCE, budget, trace_chunks, trace_failures,
             )
 
         # Extract claims and verify them
@@ -162,7 +228,7 @@ async def run_generation_phase(
             )
 
         # Build successful result
-        answer = parsed_response.get("answer")
+        answer = answer_candidate
 
         trace = TraceRecord(
             trace_id=trace_id,
@@ -306,11 +372,19 @@ async def _extract_and_verify_claims(
                 claim_text=claim_data["claim_text"],
                 verification_notes=claim_data.get("verification_notes"),
             )
-            claims.append(claim)
-
-            # Additional validation: verify quoted_span actually exists in chunk
-            if claim.is_valid:
+            # Additional validation: verify quoted_span actually exists in chunk.
+            # Correct chunk_id misattribution when the span lives in another chunk.
+            try:
                 _verify_quoted_span(claim, context.chunks, context.chunk_ids)
+            except Exception as e:
+                claim.is_valid = False
+                failures.append({
+                    "category": "claim_verification_error",
+                    "message": f"Failed to verify claim: {str(e)}",
+                    "retryable": False,
+                    "details": {"claim_data": claim_data},
+                })
+            claims.append(claim)
 
         except Exception as e:
             failures.append({
@@ -338,27 +412,50 @@ def _verify_quoted_span(
     chunks: List[str],
     chunk_ids: List[str],
 ) -> bool:
-    """Verify that the quoted_span exists in the referenced chunk."""
-    # Find the chunk
+    """Verify that the quoted_span exists in (some) retrieved chunk.
+
+    If the model cited the wrong chunk_id but the span exists in another
+    retrieved chunk, correct claim.chunk_id to that chunk.
+    """
+    span = (claim.quoted_span or "").strip()
+    def norm(s):
+        return re.sub(r"\s+", " ", s).strip().lower()
+    nspan = norm(span)
+    # Build candidate spans (handle trailing ellipsis / truncation)
+    candidates = [span]
+    trimmed = span.rstrip()
+    if trimmed.endswith("...") or trimmed.endswith("…"):
+        candidates.append(trimmed.rstrip(".").rstrip("…").rstrip())
+    if len(span) > 60:
+        candidates.append(span[:60])
+    candidates = [c for c in candidates if c]
+    ncandidates = [norm(c) for c in candidates]
+
+    # 1. Cited chunk
     chunk_idx = None
     for i, cid in enumerate(chunk_ids):
         if cid == claim.chunk_id:
             chunk_idx = i
             break
+    if chunk_idx is not None:
+        nct = norm(chunks[chunk_idx])
+        for nc in ncandidates:
+            if nc and nc in nct:
+                return True
 
-    if chunk_idx is None:
-        raise ValueError(f"Chunk {claim.chunk_id} not found in retrieved chunks")
+    # 2. Any retrieved chunk (correct misattribution)
+    for nc in ncandidates:
+        if not nc:
+            continue
+        for i, ct in enumerate(chunks):
+            if nc in norm(ct):
+                claim.chunk_id = chunk_ids[i]
+                return True
 
-    chunk_text = chunks[chunk_idx]
-    if claim.quoted_span not in chunk_text:
-        # Try fuzzy matching (substring)
-        if claim.quoted_span.lower() not in chunk_text.lower():
-            raise ValueError(
-                f"Quoted span not found in chunk {claim.chunk_id}: "
-                f"'{claim.quoted_span[:100]}...'"
-            )
-
-    return True
+    raise ValueError(
+        f"Quoted span not found in any retrieved chunk: "
+        f"'{span[:100]}...'"
+    )
 
 
 def _build_refusal_result(
