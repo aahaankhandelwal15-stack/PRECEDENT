@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime, date
-from typing import Optional, List, Dict, Any, Literal, Union
-from pydantic import BaseModel, Field, field_validator, model_validator
+from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field, field_validator
 from enum import Enum
 
 
@@ -49,13 +49,6 @@ class AuthorityLevel(str, Enum):
 
 class DocumentStatus(str, Enum):
     """Document status per FR-3.x."""
-    ACTIVE = "active"
-    SUPERSEDED = "superseded"
-    DRAFT = "draft"
-
-
-class ChunkStatus(str, Enum):
-    """Chunk status derived from document."""
     ACTIVE = "active"
     SUPERSEDED = "superseded"
     DRAFT = "draft"
@@ -108,12 +101,6 @@ class IngestResponse(BaseModel):
 # Retrieval & Query Schemas (FR-2.x, FR-3.x, FR-4.x, Section 6.2)
 # ============================================================
 
-class DecompositionRequest(BaseModel):
-    """Request for question decomposition."""
-    query: str = Field(..., min_length=1)
-    max_sub_questions: int = Field(default=5, ge=1, le=10)
-
-
 class SubQuestion(BaseModel):
     """A single sub-question from decomposition."""
     question: str
@@ -159,18 +146,6 @@ class ConflictFlag(BaseModel):
     conflict_pairing: Optional[tuple[str, str]] = None  # (chunk_id_a, chunk_id_b)
 
 
-class AuthorityApplicabilityFlags(BaseModel):
-    """Authority and applicability flags for confidence scoring (FR-3.x, FR-6.x)."""
-    has_conflict: bool = False
-    conflict_details: List[Dict[str, Any]] = Field(default_factory=list)
-    authority_level: str = "departmental"
-    jurisdiction_match: bool = True
-    department_match: bool = True
-    within_effective_window: bool = True
-    is_superseded: bool = False
-    is_authoritative: bool = False
-
-
 class FilteredRetrievalResponse(BaseModel):
     """Response from retrieval + filtering pipeline (FR-2, FR-3, FR-4)."""
     chunks: List[str] = Field(description="Text content of filtered chunks")
@@ -200,34 +175,6 @@ class ClaimVerificationResult(BaseModel):
     verification_notes: Optional[str] = None
 
 
-class ClaimWithCitations(BaseModel):
-    """A claim with its supporting citations per FR-5.x."""
-    claim_text: str
-    is_valid: bool
-    confidence: float
-    citations: List[ClaimVerificationResult]
-
-
-# ============================================================
-# Confidence Scoring (FR-6.x)
-# ============================================================
-
-class ConfidenceInputs(BaseModel):
-    """Inputs to confidence computation per FR-6.x."""
-    retrieval_relevance: float = Field(..., ge=0.0, le=1.0)
-    evidence_sufficiency: float = Field(..., ge=0.0, le=1.0)
-    claim_verifications: List[ClaimVerificationResult] = Field(default_factory=list)
-    authority_flags: Dict[str, Any] = Field(default_factory=dict)
-
-
-class ConfidenceScore(BaseModel):
-    """Computed confidence score per FR-6.x."""
-    final_confidence: float = Field(..., ge=0.0, le=1.0)
-    component_scores: Dict[str, float]
-    penalty_applied: bool = False
-    penalty_reason: Optional[str] = None
-
-
 # ============================================================
 # Refusal & Response Schemas (FR-7.x)
 # ============================================================
@@ -238,13 +185,6 @@ class RefusalResponse(BaseModel):
     reason: str
     trace_id: str
     suggestions: List[str] = Field(default_factory=list)
-
-
-class SystemRefusal(BaseModel):
-    """Internal refusal representation."""
-    category: RefusalCategory
-    message: str
-    details: Dict[str, Any] = Field(default_factory=dict)
 
 
 DEFAULT_REFUSAL_MESSAGES: Dict[RefusalCategory, str] = {
@@ -309,34 +249,3 @@ class TraceResponse(BaseModel):
     trace: TraceRecord
 
 
-# ============================================================
-# Iteration Request (for multi-step retrieval if needed)
-# ============================================================
-
-class IterationRequest(BaseModel):
-    """Request for iterative retrieval step."""
-    query: str
-    sub_questions: List[str]
-    previous_chunks: List[str]
-    iteration: int
-    max_iterations: int = 3
-
-
-class IterationResponse(BaseModel):
-    """Response from iterative retrieval."""
-    new_chunks: List[str]
-    new_chunk_ids: List[str]
-    should_continue: bool
-    reason: str
-
-
-# ============================================================
-# Retrieval Response (internal)
-# ============================================================
-
-class RetrievalResponse(BaseModel):
-    """Internal retrieval response before filtering."""
-    chunks: List[str]
-    chunk_ids: List[str]
-    similarities: List[float]
-    metadatas: List[Dict[str, Any]]

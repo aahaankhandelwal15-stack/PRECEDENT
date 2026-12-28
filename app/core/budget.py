@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from typing import Optional
 from datetime import datetime, timezone
 
+from app.core.errors import BudgetViolation
+
 
 @dataclass
 class BudgetRecord:
@@ -17,18 +19,6 @@ class BudgetRecord:
     wall_time_ms: float
     estimated_cost: float
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-
-
-class BudgetViolation(Exception):
-    """Raised when a budget limit is exceeded."""
-    def __init__(self, limit_name: str, current: int, limit: int, operation: str):
-        self.limit_name = limit_name
-        self.current = current
-        self.limit = limit
-        self.operation = operation
-        super().__init__(
-            f"Budget violation: {limit_name} limit ({limit}) exceeded during {operation}. Current: {current}"
-        )
 
 
 class ExecutionBudget:
@@ -134,23 +124,33 @@ class ExecutionBudget:
     # Assert versions (raise BudgetViolation if exceeded)
     def assert_llm_calls_limit(self, operation: str) -> None:
         if not self.check_llm_calls_limit():
-            raise BudgetViolation("llm_calls", self.llm_calls, self.max_llm_calls, operation)
+            raise BudgetViolation(
+                f"llm_calls limit ({self.max_llm_calls}) exceeded during {operation}"
+            )
 
     def assert_tokens_limit(self, operation: str) -> None:
         if not self.check_tokens_limit():
-            raise BudgetViolation("tokens", self.tokens_input + self.tokens_output, self.max_tokens, operation)
+            raise BudgetViolation(
+                f"tokens limit ({self.max_tokens}) exceeded during {operation}"
+            )
 
     def assert_retries_limit(self, operation: str) -> None:
         if not self.check_retries_limit():
-            raise BudgetViolation("retries", self.retries, self.max_retries, operation)
+            raise BudgetViolation(
+                f"retries limit ({self.max_retries}) exceeded during {operation}"
+            )
 
     def assert_wall_time_limit(self, operation: str) -> None:
         if not self.check_wall_time_limit():
-            raise BudgetViolation("wall_time_ms", int(self.wall_time_ms), self.max_wall_time_ms, operation)
+            raise BudgetViolation(
+                f"wall_time_ms limit ({self.max_wall_time_ms}) exceeded during {operation}"
+            )
 
     def assert_cost_limit(self, operation: str) -> None:
         if not self.check_cost_limit():
-            raise BudgetViolation("estimated_cost", self.estimated_cost, self.max_estimated_cost, operation)
+            raise BudgetViolation(
+                f"estimated_cost limit ({self.max_estimated_cost}) exceeded during {operation}"
+            )
 
     def assert_all_limits(self, operation: str) -> None:
         """Assert all limits, raising on first violation."""

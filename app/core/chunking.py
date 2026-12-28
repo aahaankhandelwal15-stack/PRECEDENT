@@ -133,11 +133,3 @@ def chunk_by_sentences(
         chunks.append(" ".join(current_chunk))
 
     return chunks
-
-
-def estimate_token_count(text: str, chars_per_token: float = 4.0) -> int:
-    """
-    Rough estimate of token count for a text.
-    Default assumes ~4 chars per token (typical for English).
-    """
-    return max(1, int(len(text) / chars_per_token))

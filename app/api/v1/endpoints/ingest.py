@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import date
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Header, status
-from sqlmodel import Session, select, delete
+from sqlmodel import Session, select
 from sqlalchemy import func
 
 from app.models import Document, PolicyChunk
@@ -39,21 +38,13 @@ def find_superseded_policies(
     policy_id: str,
     new_version: str,
 ) -> List[str]:
-    """Find policy IDs that should be superseded by this new version."""
-    # Find active documents with same policy_id but different version
-    stmt = select(Document).where(
-        Document.document_id != policy_id,  # Not the same document
-        # We need to check via chunks for policy_id
-    )
-    # Actually, we need to check chunks for policy_id
-    from sqlalchemy import exists
-    subq = select(PolicyChunk.document_id).where(
+    """Find active document IDs of the same policy that this version supersedes."""
+    stmt = select(PolicyChunk.document_id).where(
         PolicyChunk.policy_id == policy_id,
         PolicyChunk.version != new_version,
         PolicyChunk.status == "active",
     ).distinct()
-    superseded_doc_ids = session.exec(subq).all()
-    return superseded_doc_ids
+    return session.exec(stmt).all()
 
 
 def mark_chunks_superseded(
@@ -122,14 +113,7 @@ async def ingest_document(
     - Handles idempotency via content hash
     - Handles supersession of previous policy versions
     """
-    # Verify authorization
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authorization header",
-        )
-    token = authorization[7:]
-    if token != settings.api_token:
+    if not authorization.startswith("Bearer ") or authorization[7:] != settings.api_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid API token",

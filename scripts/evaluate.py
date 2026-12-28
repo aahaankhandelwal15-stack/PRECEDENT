@@ -19,17 +19,15 @@ import re
 import statistics
 import sys
 import time
-import uuid
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 
-from sqlmodel import Session, create_engine as sa_create_engine, SQLModel, delete
+from sqlmodel import Session, create_engine as sa_create_engine, SQLModel
 
 from app.core.config import settings
-from app.core.database import create_engine_and_tables
 from app.core.generation import run_full_pipeline
 from app.core.llm_provider import (
     LLMMessage,
@@ -394,9 +392,6 @@ async def run_baseline(engine, query: str, chunk_texts: dict, mode: str) -> dict
             "error": str(e),
         }
 
-    if False:
-        pass
-
 
 # ---------------------------------------------------------------------------
 # Grading
@@ -443,7 +438,6 @@ def verify_citations(claims: list, chunk_texts: dict) -> dict:
         total += 1
         cid = claim.get("chunk_id")
         span = claim.get("quoted_span") or ""
-        import re
         def _n(s):
             return re.sub(r"\s+", " ", s or "").strip().lower()
         ok = bool(claim.get("is_valid")) and cid in chunk_texts and bool(span) and (

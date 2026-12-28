@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import date, datetime, timezone
@@ -107,7 +109,7 @@ def populate_db(db_path: str) -> None:
             txt_path = os.path.join(CORPUS_DIR, name + ".txt")
             with open(txt_path, encoding="utf-8") as f:
                 text = f.read()
-            content_hash = __import__("hashlib").sha256(text.encode()).hexdigest()
+            content_hash = hashlib.sha256(text.encode()).hexdigest()
             doc = Document(
                 document_id=name,
                 document_name=meta["document_name"],
@@ -154,7 +156,6 @@ def load_golden(path: str) -> list:
 
 
 def norm(s):
-    import re
     return " ".join((s or "").split()).lower()
 
 
@@ -268,37 +269,6 @@ async def main():
     outcome_matches = sum(1 for r in results if (("answered" if r["answered"] else "refused") == r["expected_outcome"]))
     rc_matches = sum(1 for r in results if r["expected_refusal_category"] is None or r["refusal_category"] == r["expected_refusal_category"])
     kf_all = sum(1 for r in results if (not r["expected_key_facts"]) or all(norm(kf) in norm(r["answer"]) for kf in r["expected_key_facts"]))
-    # Numeric/alias-normalized key-fact coverage
-    def _norm_num(s):
-        import re
-        s = " ".join((s or "").split()).lower()
-        s = s.replace("per cent", "%").replace("percent", "%")
-        s = s.replace("lakhs", "lakh").replace("crores", "crore")
-        for word, digit in (("zero", "0"), ("one", "1"), ("two", "2"), ("three", "3"),
-                            ("four", "4"), ("five", "5"), ("six", "6"), ("seven", "7"),
-                            ("eight", "8"), ("nine", "9"), ("ten", "10")):
-            s = re.sub(rf"\b{word}\b", digit, s)
-        # remove currency symbols and commas
-        main = s.replace("₹", "").replace("rs.", "").replace("rs", "").replace(",", "").replace(" ", "")
-        # expanded numeric values for lakh/crore suffixes (all occurrences)
-        exps = set()
-        for m in re.finditer(r"([0-9]+(?:\.[0-9]+)?)\s*(lakh|lakhs|crore|crores)", s):
-            val = float(m.group(1))
-            mult = 100000 if "lakh" in m.group(2) else 10000000
-            exps.add(str(int(val * mult)))
-        return main, exps
-    def _kf_norm_hit(kf, ans):
-        a_main, a_exps = _norm_num(ans)
-        k_main, k_exps = _norm_num(kf)
-        if k_main in a_main:
-            return True
-        if k_exps and all(e in a_exps or e in a_main for e in k_exps):
-            return True
-        # digit-only fallback (at least two digits to avoid trivial matches)
-        kd = "".join(ch for ch in k_main if ch.isdigit())
-        ad = "".join(ch for ch in a_main if ch.isdigit())
-        return len(kd) >= 2 and kd in ad
-    kf_norm_all = sum(1 for r in results if (not r["expected_key_facts"]) or all(_kf_norm_hit(kf, r["answer"]) for kf in r["expected_key_facts"]))
     # confusion matrix
     tp = sum(1 for r in results if r["expected_outcome"]=="answered" and r["answered"])
     tn = sum(1 for r in results if r["expected_outcome"]=="refused" and not r["answered"])
@@ -323,7 +293,6 @@ async def main():
         "outcome_match": outcome_matches,
         "refusal_cat_match": rc_matches,
         "keyfacts_strict_all": kf_all,
-        "keyfacts_norm_all": kf_norm_all,
         "errors": errors,
         "retries_total": total_retries,
         "retried_queries": retried_queries,
@@ -336,7 +305,6 @@ async def main():
     print(f"Outcome match:       {outcome_matches}/{n}")
     print(f"Refusal-cat match:   {rc_matches}/{n}")
     print(f"Key-facts (strict):  {kf_all}/{n}")
-    print(f"Key-facts (norm):    {kf_norm_all}/{n}")
     print(f"Errors:              {errors}")
     print(f"Retries (schema-repair): {total_retries} across {len(retried_queries)} queries {retried_queries}")
     print(f"Retry latency share: {retry_latency_share:.3f}")

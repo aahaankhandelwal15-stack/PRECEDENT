@@ -204,22 +204,3 @@ def wrap_provider_error(
         return wrapped
 
     return map_provider_exception(original)
-
-
-# Convenience function for creating error responses
-def create_error_response(
-    error: PrecedentError,
-    trace_id: str,
-    execution_budget: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
-    """Create a standardized error response dict."""
-    return {
-        "error": {
-            "category": error.category.value,
-            "retryable": error.retryable,
-            "safe_message": error.safe_message,
-            "diagnostic_code": error.diagnostic_code,
-        },
-        "trace_id": trace_id,
-        "execution_budget": execution_budget or {},
-    }

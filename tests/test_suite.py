@@ -47,9 +47,7 @@ from app.core.errors import (
 from app.core.retrieval import (
     decompose_question,
     retrieve_chunks,
-    BoundedIterator,
     DEFAULT_REFUSAL_MESSAGES,
-    _determine_refusal_category,
     _build_refusal_response,
     _should_short_circuit_to_refusal,
     DEFAULT_CONFIDENCE_THRESHOLD,
@@ -67,8 +65,6 @@ from app.schemas import (
     TraceRecord,
     FilteredRetrievalResponse,
     ClaimVerificationResult,
-    AuthorityApplicabilityFlags,
-    SystemRefusal,
     RefusalResponse,
     RefusalCategory,
 )
@@ -867,25 +863,16 @@ class TestFailureMode8FalseAbstention:
 
     def test_fm8_multi_sentence_rule(self):
         """FM8B: Multi-sentence policy rule with sufficient evidence."""
-        # Lower retrieval relevance threshold for V1 simple text matching
-        original_threshold = settings.min_retrieval_relevance
-        settings.min_retrieval_relevance = 0.15
-        try:
-            resp = _make_retrieval_request(FM8_MULTI_SENTENCE, k=5)
-            assert resp.status_code == 200
-            body = resp.json()
+        resp = _make_retrieval_request(FM8_MULTI_SENTENCE, k=5)
+        assert resp.status_code == 200
+        body = resp.json()
 
-            outcome = body.get("trace_record", {}).get("outcome", "")
-            # Should answer with the multi-sentence rule, not refuse
-            assert outcome == "answered", f"Expected 'answered' for multi-sentence rule, got {outcome}"
+        outcome = body.get("trace_record", {}).get("outcome", "")
+        assert outcome == "answered", f"Expected 'answered' for multi-sentence rule, got {outcome}"
 
-            # Trace should record successful evidence verification
-            failures = body.get("trace_record", {}).get("failures", [])
-            assert len(failures) == 0, f"Expected no failures for rule with sufficient evidence, got {failures}"
-
-            print(f"  FM8 multi-sentence: outcome={outcome}, failures={len(failures)}")
-        finally:
-            settings.min_retrieval_relevance = original_threshold
+        failures = body.get("trace_record", {}).get("failures", [])
+        assert len(failures) == 0, f"Expected no failures for rule with sufficient evidence, got {failures}"
+        print(f"  FM8 multi-sentence: outcome={outcome}, failures={len(failures)}")
 
     def test_fm8_metadata_constraint(self):
         """FM8C: Policy with metadata constraints (department/jurisdiction)."""

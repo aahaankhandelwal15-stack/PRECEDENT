@@ -23,11 +23,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -134,7 +135,7 @@ def populate_db(db_path: str, docs: list) -> None:
     with Session(engine) as session:
         for idx, (text, meta) in enumerate(docs):
             doc_id = meta.get("policy_id", f"doc_{idx}")
-            content_hash = __import__("hashlib").sha256(text.encode()).hexdigest()
+            content_hash = hashlib.sha256(text.encode()).hexdigest()
             doc = Document(
                 document_id=doc_id,
                 document_name=meta.get("document_name", doc_id),

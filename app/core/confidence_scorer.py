@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 
-from app.schemas import ClaimVerificationResult, AuthorityApplicabilityFlags
+from app.schemas import ClaimVerificationResult
 from app.core.config import settings
 
 
@@ -91,10 +91,6 @@ def compute_claim_verification_score(
 
     valid_count = sum(1 for cv in claim_verifications if cv.is_valid)
     total_count = len(claim_verifications)
-
-    if total_count == 0:
-        return 1.0, []
-
     validity_ratio = valid_count / total_count
 
     # Weight by individual confidences
@@ -148,23 +144,13 @@ def compute_confidence_from_inputs(
     # Claim verification score
     claim_score, claim_penalties = compute_claim_verification_score(claim_verifications)
 
-    # Phase-specific logic
-    penalties = list(auth_penalties) + list(claim_penalties)
-    penalty_applied = len(penalties) > 0
-    penalty_reason = "; ".join(penalties) if penalties else None
-
     # In retrieval phase, claim_verifications is expected to be empty
-    # We use a neutral claim_score (1.0) so it doesn't affect retrieval confidence
     if phase == "retrieval":
-        # Retrieval confidence based on retrieval + evidence + authority only
-        # Claim verification hasn't happened yet
         final_confidence = (
             0.35 * retrieval_relevance +
             0.35 * evidence_sufficiency +
             0.30 * authority_score
         )
-        # Normalize since claim_verification not included
-        final_confidence = final_confidence / 1.0  # Already sums to 1.0
     else:
         # Generation phase: all four components
         final_confidence = (

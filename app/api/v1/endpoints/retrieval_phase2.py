@@ -1,17 +1,17 @@
-"""POST /retrieval/retrieve and /retrieval/query endpoints for Precedent V1 (FR-2.x, FR-3.x, FR-4.x, FR-7.x, Section 6.2)."""
+"""POST /retrieval/retrieve and /retrieval/query endpoints for Precedent V1."""
 
 from __future__ import annotations
 
-from typing import Optional, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, Header, status
-from sqlmodel import Session
-from pydantic import BaseModel, Field
+import uuid
+from typing import Any, Dict, Optional
 
-from app.models import PolicyChunk
+from fastapi import APIRouter, Depends, Header, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlmodel import Session
+
 from app.schemas import (
     QueryRequest,
     QueryResponse,
-    FilteredRetrievalResponse,
     RefusalResponse,
     TraceRecord,
     Outcome,
@@ -22,6 +22,7 @@ from app.core.retrieval import run_retrieval_pipeline
 from app.core.generation import run_full_pipeline
 from app.core.budget import ExecutionBudget
 from app.core.config import settings
+from app.core.errors import BudgetViolation, ProviderError
 from app.api.v1.endpoints.trace import store_trace
 
 router = APIRouter(prefix="/retrieval", tags=["retrieval-phase2"])
@@ -52,38 +53,33 @@ class RetrieveResponse(BaseModel):
     trace_record: Optional[TraceRecord] = None
 
 
+def _verify_auth(authorization: str) -> None:
+    if not authorization.startswith("Bearer ") or authorization[7:] != settings.api_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API token",
+        )
+
+
+def _make_budget() -> ExecutionBudget:
+    return ExecutionBudget(
+        max_llm_calls=settings.max_llm_calls,
+        max_tokens=settings.max_tokens,
+        max_retries=settings.max_retries,
+        max_wall_time_ms=settings.max_wall_time_ms,
+        max_estimated_cost=settings.max_estimated_cost,
+    )
+
+
 @router.post("/retrieve", response_model=RetrieveResponse, status_code=status.HTTP_200_OK)
 async def retrieve(
     request: RetrieveRequest,
     session: Session = Depends(get_session),
     authorization: str = Header(...),
 ) -> RetrieveResponse:
-    """
-    Retrieve and filter policy chunks for a query.
+    """Retrieve and filter policy chunks for a query."""
+    _verify_auth(authorization)
 
-    Pipeline:
-    1. Decompose question into sub-questions
-    2. Retrieve relevant chunks (simple text matching in V1)
-    3. Filter by authority, applicability, temporal validity
-    4. Detect conflicts
-    5. Assess evidence sufficiency
-    6. Compute confidence
-    7. Return filtered results with trace
-    """
-    # Verify authorization
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authorization header",
-        )
-    token = authorization[7:]
-    if token != settings.api_token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid API token",
-        )
-
-    # Build query context
     query_context = {}
     if request.jurisdiction:
         query_context["jurisdiction"] = request.jurisdiction
@@ -92,17 +88,8 @@ async def retrieve(
     if request.authority_level:
         query_context["authority_level"] = request.authority_level
 
-    # Create budget
-    budget = ExecutionBudget(
-        max_llm_calls=settings.max_llm_calls,
-        max_tokens=settings.max_tokens,
-        max_retries=settings.max_retries,
-        max_wall_time_ms=settings.max_wall_time_ms,
-        max_estimated_cost=settings.max_estimated_cost,
-    )
-
+    budget = _make_budget()
     try:
-        # Run retrieval pipeline
         filtered_response, trace = await run_retrieval_pipeline(
             session=session,
             query=request.query,
@@ -110,12 +97,7 @@ async def retrieve(
             query_context=query_context,
             budget=budget,
         )
-
-        # Store trace for later retrieval
         store_trace(trace)
-
-        # Determine if we should include full trace
-        include_trace = True  # Could be controlled by request parameter
 
         return RetrieveResponse(
             chunks=filtered_response.chunks,
@@ -141,77 +123,39 @@ async def retrieve(
                 "missing_sub_questions": filtered_response.evidence_sufficiency.missing_sub_questions,
             },
             authority_flags=filtered_response.authority_flags,
-            trace_record=trace if include_trace else None,
+            trace_record=trace,
         )
 
-    except Exception as e:
-        # Handle budget violations and other errors
-        from app.core.errors import BudgetViolation, ProviderError
-        if isinstance(e, BudgetViolation):
-            trace_id = str(__import__("uuid").uuid4())
-            trace = TraceRecord(
-                trace_id=trace_id,
-                query_text=request.query,
-                sub_questions=[],
-                chunk_results=[],
-                claims=[],
-                confidence_inputs={},
-                final_confidence=0.0,
-                outcome=Outcome.REFUSED_BUDGET_EXCEEDED,
-                refusal_category=RefusalCategory.BUDGET_EXCEEDED,
-                execution_budget=budget.to_dict(),
-                provider="budget_system",
-                model="budget_enforcement",
-                retries=budget.retries,
-                failures=[{"category": "budget", "message": str(e)}],
-                latency_ms=int(budget.wall_time_ms),
-            )
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail={
-                    "error": {
-                        "category": "budget",
-                        "retryable": False,
-                        "safe_message": "Query exceeded execution budget limits",
-                        "diagnostic_code": f"ERR-BUDGET-{type(e).__name__}",
-                    },
-                    "trace_id": trace_id,
-                    "execution_budget": budget.to_dict(),
+    except BudgetViolation as e:
+        trace_id = str(uuid.uuid4())
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={
+                "error": {
+                    "category": "budget",
+                    "retryable": False,
+                    "safe_message": "Query exceeded execution budget limits",
+                    "diagnostic_code": f"ERR-BUDGET-{type(e).__name__}",
                 },
-            )
-        elif isinstance(e, ProviderError):
-            trace_id = str(__import__("uuid").uuid4())
-            trace = TraceRecord(
-                trace_id=trace_id,
-                query_text=request.query,
-                sub_questions=[],
-                chunk_results=[],
-                claims=[],
-                confidence_inputs={},
-                final_confidence=0.0,
-                outcome=Outcome.REFUSED_PROVIDER_ERROR,
-                refusal_category=RefusalCategory.PROVIDER_ERROR,
-                execution_budget=budget.to_dict(),
-                provider="mock",
-                model="retrieval_pipeline_v1",
-                retries=budget.retries,
-                failures=[{"category": e.category.value, "message": e.safe_message, "retryable": e.retryable}],
-                latency_ms=int(budget.wall_time_ms),
-            )
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail={
-                    "error": {
-                        "category": e.category.value,
-                        "retryable": e.retryable,
-                        "safe_message": e.safe_message,
-                        "diagnostic_code": e.diagnostic_code,
-                    },
-                    "trace_id": trace_id,
-                    "execution_budget": budget.to_dict(),
+                "trace_id": trace_id,
+                "execution_budget": budget.to_dict(),
+            },
+        )
+    except ProviderError as e:
+        trace_id = str(uuid.uuid4())
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "error": {
+                    "category": e.category.value,
+                    "retryable": e.retryable,
+                    "safe_message": e.safe_message,
+                    "diagnostic_code": e.diagnostic_code,
                 },
-            )
-        raise
+                "trace_id": trace_id,
+                "execution_budget": budget.to_dict(),
+            },
+        )
 
 
 @router.post("/query", response_model=QueryResponse, status_code=status.HTTP_200_OK)
@@ -220,86 +164,42 @@ async def query(
     session: Session = Depends(get_session),
     authorization: str = Header(...),
 ) -> QueryResponse:
-    """
-    Full query endpoint: retrieve + generate answer.
+    """Full query endpoint: retrieval + generation answer."""
+    _verify_auth(authorization)
 
-    Runs the complete pipeline: retrieval → generation with exclusivity clause.
-    """
-    # Verify authorization
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authorization header",
-        )
-    token = authorization[7:]
-    if token != settings.api_token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid API token",
-        )
-
-    # Build query context (could be extended with user context)
-    query_context = {}
-
-    # Create budget
-    budget = ExecutionBudget(
-        max_llm_calls=settings.max_llm_calls,
-        max_tokens=settings.max_tokens,
-        max_retries=settings.max_retries,
-        max_wall_time_ms=settings.max_wall_time_ms,
-        max_estimated_cost=settings.max_estimated_cost,
-    )
-
+    budget = _make_budget()
     try:
-        # Run full pipeline (retrieval + generation)
         query_response, trace = await run_full_pipeline(
             session=session,
             query=request.query,
             k=request.k,
-            query_context=query_context,
+            query_context={},
             budget=budget,
         )
-
-        # Store trace for later retrieval
         store_trace(trace)
+        payload = dict(query_response)
+        payload["trace_record"] = trace if request.trace else None
+        return QueryResponse(**payload)
 
-        # Return response with trace if requested
-        trace_record = trace if request.trace else None
-
-        # The query_response is already a dict from run_full_pipeline
-        # (it already includes a trace_record key).
-        response_payload = dict(query_response)
-        response_payload["trace_record"] = trace_record
-        return QueryResponse(**response_payload)
-
-    except Exception as e:
-        from app.core.errors import BudgetViolation, ProviderError
-        if isinstance(e, BudgetViolation):
-            trace_id = str(__import__("uuid").uuid4())
-            refusal = RefusalResponse(
+    except BudgetViolation:
+        return QueryResponse(
+            answer=None,
+            refusal=RefusalResponse(
                 refusal_category=RefusalCategory.BUDGET_EXCEEDED,
                 reason="Query exceeded execution budget limits",
-                trace_id=trace_id,
-            )
-            return QueryResponse(
-                answer=None,
-                refusal=refusal,
-                trace_record=None,
-                confidence=0.0,
-            )
-        elif isinstance(e, ProviderError):
-            trace_id = str(__import__("uuid").uuid4())
-            refusal = RefusalResponse(
+                trace_id=str(uuid.uuid4()),
+            ),
+            trace_record=None,
+            confidence=0.0,
+        )
+    except ProviderError as e:
+        return QueryResponse(
+            answer=None,
+            refusal=RefusalResponse(
                 refusal_category=RefusalCategory.PROVIDER_ERROR,
                 reason=e.safe_message,
-                trace_id=trace_id,
-            )
-            return QueryResponse(
-                answer=None,
-                refusal=refusal,
-                trace_record=None,
-                confidence=0.0,
-            )
-        raise
-
-
+                trace_id=str(uuid.uuid4()),
+            ),
+            trace_record=None,
+            confidence=0.0,
+        )
