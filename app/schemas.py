@@ -16,6 +16,7 @@ class RefusalCategory(str, Enum):
     """Refusal categories per FR-7.x."""
     NO_EVIDENCE = "no_evidence"
     LOW_CONFIDENCE = "low_confidence"
+    LOW_CONFIDENCE_GENERATION = "low_confidence_generation"
     CONFLICTING_EVIDENCE = "conflicting_evidence"
     INAPPLICABLE_EVIDENCE = "inapplicable_evidence"
     STALE_EVIDENCE = "stale_evidence"
@@ -190,6 +191,7 @@ class RefusalResponse(BaseModel):
 DEFAULT_REFUSAL_MESSAGES: Dict[RefusalCategory, str] = {
     RefusalCategory.NO_EVIDENCE: "I couldn't find any relevant policy documents to answer your question.",
     RefusalCategory.LOW_CONFIDENCE: "The available evidence is insufficient to provide a confident answer.",
+    RefusalCategory.LOW_CONFIDENCE_GENERATION: "The generated answer could not be verified against the policy text, so it was withheld.",
     RefusalCategory.CONFLICTING_EVIDENCE: "Multiple authoritative policies conflict on this topic. Please consult your compliance team.",
     RefusalCategory.INAPPLICABLE_EVIDENCE: "The retrieved policies don't apply to your specific situation (jurisdiction, department, or role).",
     RefusalCategory.STALE_EVIDENCE: "The relevant policy has been superseded or is no longer in effect.",
@@ -233,6 +235,9 @@ class QueryRequest(BaseModel):
     """POST /query request."""
     query: str = Field(..., min_length=1, max_length=5000)
     k: int = Field(default=5, ge=1, le=20)
+    jurisdiction: Optional[str] = Field(default=None, description="Jurisdiction the question is about")
+    department: Optional[str] = Field(default=None, description="Department the question is about")
+    authority_level: Optional[AuthorityLevel] = Field(default=None, description="Minimum authority level")
     trace: bool = Field(default=True, description="Include full trace in response")
 
 

@@ -30,10 +30,19 @@ from app.core.config import settings
 from app.core.budget import ExecutionBudget
 from app.core.confidence_scorer import compute_confidence_from_retrieval
 from app.core.errors import ProviderError
+from app.core.numeric import extract_numbers
 
 
 DEFAULT_CONFIDENCE_THRESHOLD = settings.confidence_threshold
 SCORE_CUTOFF_RATIO = 0.2
+
+# Conflict detection: how much of the best chunk's question coverage a text needs to
+# count as being about the question, and how alike two statements must be to be
+# treated as rival versions of the same rule.
+CONFLICT_RELEVANCE_RATIO = 0.75
+STATEMENT_SIMILARITY = 0.8
+NEGATIONS = {"not", "no", "never", "cannot", "without", "prohibited", "forbidden"}
+DEFAULT_JURISDICTION = "headquarters"
 
 STOP_WORDS = {
     "the", "a", "an", "is", "are", "was", "were", "what", "how", "when", "where",
@@ -213,12 +222,13 @@ def filter_chunks_by_authority(
     chunks: List[PolicyChunk],
     query_context: Dict[str, Any],
     current_date: Optional[date] = None,
+    query: str = "",
 ) -> Tuple[List[PolicyChunk], List[ChunkApplicability], ConflictFlag]:
     """Filter chunks by authority, applicability, and temporal validity."""
     if current_date is None:
         current_date = date.today()
 
-    query_jurisdiction = query_context.get("jurisdiction", "headquarters")
+    query_jurisdiction = query_context.get("jurisdiction", DEFAULT_JURISDICTION)
     query_department = query_context.get("department", "all")
     query_authority_min = query_context.get("authority_level", "departmental")
 
@@ -271,45 +281,116 @@ def filter_chunks_by_authority(
         if is_applicable:
             filtered.append(chunk)
 
-    conflict_flag = _detect_conflicts(chunks)
+    # Only applicable chunks can conflict: another region's rule is not a rival.
+    conflict_flag = _detect_conflicts(filtered, query)
     return filtered, applicability_list, conflict_flag
 
 
-def _detect_conflicts(chunks: List[PolicyChunk]) -> ConflictFlag:
-    """Detect conflicting active versions of the same policy without supersession."""
-    by_policy: Dict[str, Dict[str, List[PolicyChunk]]] = {}
-    for chunk in chunks:
-        by_policy.setdefault(chunk.policy_id, {}).setdefault(chunk.version, []).append(chunk)
+def resolve_applicability_context(
+    session: Session,
+    query: str,
+    query_context: Dict[str, Any],
+) -> Tuple[Dict[str, Any], Dict[str, Dict[str, str]]]:
+    """Fill in jurisdiction and department the caller left out (FR-3.2).
+
+    A value the question names wins over the default. Returns the completed context
+    and, for the trace, where each value came from.
+    """
+    resolved = dict(query_context)
+    sources = {}
+    text = query.lower()
+    # A department name is often an ordinary word, so require "<name> department/team".
+    for field, column, suffix, default in (
+        ("jurisdiction", PolicyChunk.jurisdiction, "", DEFAULT_JURISDICTION),
+        ("department", PolicyChunk.department, r"\s+(?:department|team)", "all"),
+    ):
+        if resolved.get(field):
+            source = "request"
+        else:
+            named = [
+                value for value in session.exec(select(column).distinct()).all()
+                if value != "all"
+                and re.search(rf"(?<!\w){re.escape(value.lower())}{suffix}(?!\w)", text)
+            ]
+            # Naming several is ambiguous; fall back to the default.
+            source = "question" if len(named) == 1 else "default"
+            resolved[field] = named[0] if len(named) == 1 else default
+        sources[field] = {"value": resolved[field], "source": source}
+    return resolved, sources
+
+
+def _question_coverage(text: str, query_terms: set) -> int:
+    """How many of the question's terms appear in text."""
+    return len(query_terms & set(_extract_query_terms(text)))
+
+
+def _statements_contradict(a: str, b: str) -> bool:
+    """True if two near-identical statements differ in a number or a negation."""
+    def parse(sentence):
+        words = set(re.findall(r"[^\W\d_]+", sentence.lower())) - STOP_WORDS
+        numbers = {key for _, key in extract_numbers(sentence)}
+        return words - NEGATIONS, numbers, bool(words & NEGATIONS)
+
+    words_a, numbers_a, negated_a = parse(a)
+    words_b, numbers_b, negated_b = parse(b)
+    if min(len(words_a), len(words_b)) < 3:
+        return False
+    if len(words_a & words_b) / len(words_a | words_b) < STATEMENT_SIMILARITY:
+        return False
+    return negated_a != negated_b or bool(
+        numbers_a and numbers_b and numbers_a.isdisjoint(numbers_b)
+    )
+
+
+def _detect_conflicts(chunks: List[PolicyChunk], query: str = "") -> ConflictFlag:
+    """Detect rival applicable chunks that bear on the question (FR-3.3).
+
+    Two cases: two versions of one policy in force at once (ingest retires a properly
+    superseded version, so this means nobody declared which governs), and different
+    policies whose statements contradict each other.
+    """
+    query_terms = set(_extract_query_terms(query))
+    coverage = {c.chunk_id: _question_coverage(c.text, query_terms) for c in chunks}
+    needed = CONFLICT_RELEVANCE_RATIO * max(coverage.values(), default=0)
+    relevant = [c for c in chunks if coverage[c.chunk_id] >= needed]
+    statements = {
+        c.chunk_id: [
+            s for s in re.split(r"(?<=[.!?;])\s+", c.text)
+            if _question_coverage(s, query_terms) >= needed
+        ]
+        for c in relevant
+    }
 
     conflict_details = []
-    conflict_pairing = None
+    seen_versions = set()
+    for i, c1 in enumerate(relevant):
+        for c2 in relevant[i + 1:]:
+            if c1.policy_id == c2.policy_id:
+                pair = (c1.policy_id, *sorted((c1.version, c2.version)))
+                if c1.version == c2.version or pair in seen_versions:
+                    continue
+                seen_versions.add(pair)
+            elif not any(
+                _statements_contradict(a, b)
+                for a in statements[c1.chunk_id] for b in statements[c2.chunk_id]
+            ):
+                continue
+            conflict_details.append({
+                "policy_id": c1.policy_id,
+                "policy_id_b": c2.policy_id,
+                "version_a": c1.version,
+                "version_b": c2.version,
+                "chunk_a": c1.chunk_id,
+                "chunk_b": c2.chunk_id,
+                "text_a": c1.text[:200],
+                "text_b": c2.text[:200],
+            })
 
-    for policy_id, versions in by_policy.items():
-        active_versions = [v for v, cs in versions.items() if any(c.status == "active" for c in cs)]
-        if len(active_versions) <= 1:
-            continue
-        active_chunks = [c for cs in versions.values() for c in cs if c.status == "active"]
-        if any(c.supersedes or c.superseded_by for c in active_chunks):
-            continue
-        for i, v1 in enumerate(active_versions):
-            for v2 in active_versions[i + 1:]:
-                c1, c2 = versions[v1][0], versions[v2][0]
-                conflict_details.append({
-                    "policy_id": policy_id,
-                    "version_a": v1,
-                    "version_b": v2,
-                    "chunk_a": c1.chunk_id,
-                    "chunk_b": c2.chunk_id,
-                    "text_a": c1.text[:200],
-                    "text_b": c2.text[:200],
-                })
-                if conflict_pairing is None:
-                    conflict_pairing = (c1.chunk_id, c2.chunk_id)
-
+    first = conflict_details[0] if conflict_details else None
     return ConflictFlag(
-        has_conflict=len(conflict_details) > 0,
+        has_conflict=first is not None,
         conflict_details=conflict_details,
-        conflict_pairing=conflict_pairing,
+        conflict_pairing=(first["chunk_a"], first["chunk_b"]) if first else None,
     )
 
 
@@ -421,6 +502,10 @@ def _get_refusal_suggestions(category: RefusalCategory) -> List[str]:
             "The available evidence is insufficient for a confident answer",
             "Consider consulting the policy document directly",
         ],
+        RefusalCategory.LOW_CONFIDENCE_GENERATION: [
+            "Consult the cited policy document directly",
+            "Try a more specific question",
+        ],
         RefusalCategory.CONFLICTING_EVIDENCE: [
             "Multiple authoritative policies conflict on this topic",
             "Consult your compliance team for resolution",
@@ -494,7 +579,9 @@ async def run_retrieval_pipeline(
         budget = ExecutionBudget()
     budget.start_wall_timer()
 
-    query_context = query_context or {}
+    query_context, applicability_context = resolve_applicability_context(
+        session, query, query_context or {}
+    )
     trace_chunks = []
     trace_failures = []
 
@@ -518,7 +605,7 @@ async def run_retrieval_pipeline(
 
         # Step 3: Filter by authority/applicability, then take top-k applicable
         filtered_all, applicability_all, conflict_flag = filter_chunks_by_authority(
-            chunks, query_context
+            chunks, query_context, query=query
         )
         filtered_chunks = filtered_all[:k]
         selected_ids = {c.chunk_id for c in filtered_chunks}
@@ -575,6 +662,7 @@ async def run_retrieval_pipeline(
             "evidence_sufficiency": evidence_sufficiency.score,
             "claim_verifications": [],
             "authority_flags": authority_flags,
+            "applicability_context": applicability_context,
         }
 
         if should_refuse_early:

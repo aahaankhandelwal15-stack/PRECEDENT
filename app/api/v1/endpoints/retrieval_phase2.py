@@ -167,13 +167,18 @@ async def query(
     """Full query endpoint: retrieval + generation answer."""
     _verify_auth(authorization)
 
+    query_context = request.model_dump(
+        mode="json",
+        include={"jurisdiction", "department", "authority_level"},
+        exclude_none=True,
+    )
     budget = _make_budget()
     try:
         query_response, trace = await run_full_pipeline(
             session=session,
             query=request.query,
             k=request.k,
-            query_context={},
+            query_context=query_context,
             budget=budget,
         )
         store_trace(trace)

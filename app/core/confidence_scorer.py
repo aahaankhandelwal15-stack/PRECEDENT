@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 
-from app.schemas import ClaimVerificationResult
+from app.schemas import ClaimVerificationResult, RefusalCategory
 from app.core.config import settings
 
 
@@ -159,6 +159,11 @@ def compute_confidence_from_inputs(
             0.25 * claim_score +
             0.25 * authority_score
         )
+        # FR-5.4: never exceed the weakest claim the answer rests on. An answer
+        # with no verified claim has no support at all.
+        final_confidence = min(
+            [final_confidence] + [cv.confidence for cv in claim_verifications if cv.is_valid]
+        ) if any(cv.is_valid for cv in claim_verifications) else 0.0
 
     final_confidence = max(0.0, min(1.0, final_confidence))
 
@@ -212,7 +217,7 @@ def should_refuse(
     evidence_sufficiency: float,
     retrieval_relevance: float,
     threshold: Optional[float] = None,
-) -> tuple[bool, Optional[str]]:
+) -> tuple[bool, Optional[RefusalCategory]]:
     """
     Determine if query should be refused based on confidence and flags.
     Returns (should_refuse, refusal_category).
@@ -221,28 +226,28 @@ def should_refuse(
 
     # Hard refusal conditions (override confidence)
     if authority_flags.get("has_conflict", False):
-        return True, "conflicting_evidence"
+        return True, RefusalCategory.CONFLICTING_EVIDENCE
 
     if not authority_flags.get("within_effective_window", True):
-        return True, "stale_evidence"
+        return True, RefusalCategory.STALE_EVIDENCE
 
     if authority_flags.get("is_superseded", False):
-        return True, "stale_evidence"
+        return True, RefusalCategory.STALE_EVIDENCE
 
     if not authority_flags.get("jurisdiction_match", True):
-        return True, "inapplicable_evidence"
+        return True, RefusalCategory.INAPPLICABLE_EVIDENCE
 
     if not authority_flags.get("department_match", True):
-        return True, "inapplicable_evidence"
+        return True, RefusalCategory.INAPPLICABLE_EVIDENCE
 
     if evidence_sufficiency < settings.min_evidence_sufficiency:
-        return True, "inapplicable_evidence"
+        return True, RefusalCategory.INAPPLICABLE_EVIDENCE
 
     if retrieval_relevance < settings.min_retrieval_relevance:
-        return True, "no_evidence"
+        return True, RefusalCategory.NO_EVIDENCE
 
     # Confidence-based refusal
     if final_confidence < threshold:
-        return True, "low_confidence"
+        return True, RefusalCategory.LOW_CONFIDENCE_GENERATION
 
     return False, None

@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from datetime import date, timedelta
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Header, status
 from sqlmodel import Session, select
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from app.models import Document, PolicyChunk
-from app.schemas import IngestRequest, IngestResponse
+from app.schemas import DocumentStatus, IngestRequest, IngestResponse
 from app.core.database import get_session
 from app.core.chunking import chunk_text
 from app.core.config import settings
@@ -35,13 +36,15 @@ def find_existing_document(session: Session, content_hash: str) -> Optional[Docu
 
 def find_superseded_policies(
     session: Session,
-    policy_id: str,
-    new_version: str,
+    request: IngestRequest,
 ) -> List[str]:
-    """Find active document IDs of the same policy that this version supersedes."""
+    """Find active document IDs of the policy that this request supersedes."""
     stmt = select(PolicyChunk.document_id).where(
-        PolicyChunk.policy_id == policy_id,
-        PolicyChunk.version != new_version,
+        PolicyChunk.policy_id == request.supersedes,
+        or_(
+            PolicyChunk.policy_id != request.policy_id,
+            PolicyChunk.version != request.version,
+        ),
         PolicyChunk.status == "active",
     ).distinct()
     return session.exec(stmt).all()
@@ -63,6 +66,54 @@ def mark_chunks_superseded(
             chunk.status = "superseded"
             chunk.superseded_by = superseded_by_policy_id
             session.add(chunk)
+
+
+def apply_supersession(session: Session, request: IngestRequest) -> List[str]:
+    """Retire the policy this request supersedes. Returns the retired document IDs.
+
+    A draft retires nothing. A version that takes effect later leaves the current
+    one in force until the day before.
+    """
+    if not request.supersedes or request.status != DocumentStatus.ACTIVE:
+        return []
+    document_ids = find_superseded_policies(session, request)
+    if request.effective_from and request.effective_from > date.today():
+        last_day = request.effective_from - timedelta(days=1)
+        stmt = select(PolicyChunk).where(
+            PolicyChunk.document_id.in_(document_ids),
+            PolicyChunk.status == "active",
+        )
+        for chunk in session.exec(stmt).all():
+            if chunk.effective_until is None or chunk.effective_until > last_day:
+                chunk.effective_until = last_day
+                session.add(chunk)
+        return []
+    mark_chunks_superseded(session, document_ids, request.policy_id)
+    return document_ids
+
+
+def promote_draft(session: Session, request: IngestRequest, document_id: str) -> List[str]:
+    """Activate a stored draft when the same policy version is re-ingested as active."""
+    if request.status != DocumentStatus.ACTIVE:
+        return []
+    drafts = session.exec(select(PolicyChunk).where(
+        PolicyChunk.document_id == document_id,
+        PolicyChunk.policy_id == request.policy_id,
+        PolicyChunk.version == request.version,
+        PolicyChunk.status == "draft",
+    )).all()
+    if not drafts:
+        return []
+    superseded = apply_supersession(session, request)
+    for chunk in drafts:
+        chunk.status = request.status.value
+        chunk.authority_level = request.authority_level.value
+        for name in ("jurisdiction", "department", "audience", "owner",
+                     "effective_from", "effective_until", "supersedes"):
+            setattr(chunk, name, getattr(request, name))
+        session.add(chunk)
+    session.commit()
+    return superseded
 
 
 def create_chunks_from_request(
@@ -125,7 +176,8 @@ async def ingest_document(
     # Check for existing document with same content
     existing_doc = find_existing_document(session, content_hash)
     if existing_doc:
-        # Return existing document info (idempotent)
+        # Return existing document info (idempotent, except that a draft can go live)
+        superseded = promote_draft(session, request, existing_doc.document_id)
         chunk_count_stmt = select(func.count(PolicyChunk.chunk_id)).where(
             PolicyChunk.document_id == existing_doc.document_id
         )
@@ -133,20 +185,12 @@ async def ingest_document(
         return IngestResponse(
             document_id=existing_doc.document_id,
             chunk_count=chunk_count,
-            superseded=[],
+            superseded=superseded,
             content_hash=content_hash,
         )
 
     # Check for supersession
-    superseded_policy_ids = []
-    if request.supersedes:
-        # Find documents with the superseded policy_id
-        superseded_doc_ids = find_superseded_policies(
-            session, request.supersedes, request.version
-        )
-        if superseded_doc_ids:
-            mark_chunks_superseded(session, superseded_doc_ids, request.policy_id)
-            superseded_policy_ids = superseded_doc_ids
+    superseded_policy_ids = apply_supersession(session, request)
 
     # Create new document
     document_id = request.policy_id  # Use policy_id as document_id for simplicity

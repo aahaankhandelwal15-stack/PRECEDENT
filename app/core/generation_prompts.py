@@ -168,6 +168,8 @@ def validate_generation_response(response: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError("claims must be a list")
 
     for i, claim in enumerate(response["claims"]):
+        if not isinstance(claim, dict):
+            raise ValueError(f"Claim {i} must be an object")
         for field in ("claim_text", "is_valid", "confidence", "quoted_span", "chunk_id"):
             if field not in claim:
                 raise ValueError(f"Claim {i} missing required field: {field}")
@@ -183,6 +185,8 @@ def validate_generation_response(response: Dict[str, Any]) -> Dict[str, Any]:
 
     if response.get("refusal"):
         refusal = response["refusal"]
+        if not isinstance(refusal, dict):
+            raise ValueError("refusal must be an object")
         for field in ("refusal_category", "reason"):
             if field not in refusal:
                 raise ValueError(f"Refusal missing required field: {field}")

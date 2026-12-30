@@ -92,6 +92,11 @@ Ingesting the same text twice is idempotent and returns the existing document.
 To supersede an older policy, set `"supersedes": "expense_policy"` on the new
 document and use a new `version`.
 
+- A document with `"status": "draft"` never retires the current policy. Ingest the
+  same text, `policy_id`, and `version` again with `"status": "active"` to publish it.
+- If the new version has a future `effective_from`, the current one stays in force
+  until the day before. It is not listed in `superseded`, because it is still active.
+
 Retrieve chunks:
 
 ```bash
@@ -112,6 +117,20 @@ curl -X POST http://127.0.0.1:8000/api/v1/retrieval/query \
   -d '{"query": "When is department head approval required?", "k": 5, "trace": true}'
 ```
 
+Optional fields: `jurisdiction`, `department`, `authority_level`. If omitted, a
+jurisdiction or "`<name>` department" named in the question is used; otherwise the
+defaults are `headquarters` and `all`. The trace records which applied.
+
+An answer is returned only if it rests on verified claims:
+
+- Each claim's whole quote must appear verbatim in a retrieved chunk.
+- Every number in a claim must appear in the cited chunk or in the question.
+- If only some claims pass, the answer is rebuilt from those and says so.
+- If none pass, the query is refused with `low_confidence_generation`.
+
+These checks do not judge meaning: a real quote attached to a claim it does not
+support can still pass.
+
 The response contains either `answer` with a confidence score or `refusal`
 with a `refusal_category` and reason. Set `"trace": false` to omit the trace
 record from the response.
@@ -129,14 +148,14 @@ The test suite uses mocks and a controlled synthetic corpus. It makes no
 external API calls.
 
 ```bash
-pytest tests/test_suite.py -q
+pytest -q
 ```
 
 ## Validation scripts
 
 These scripts run the full pipeline and write JSON results to the project
-root. Set `LLM_PROVIDER` in `.env` first; with `mock` the answers are
-placeholder text.
+root. Set `LLM_PROVIDER` in `.env` first; with `mock` the answer
+is just the opening words of the top chunk.
 
 Validate on a sample employee handbook or your own policies:
 
@@ -167,8 +186,8 @@ python scripts/evaluate.py
 
 These results were recorded on 2026-12-26 with provider `nvidia` and model
 `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`. They come from the revision
-before the code simplification. They were not re-run after the simplification,
-so treat them as a baseline. Run the scripts again to get current numbers.
+before the code simplification and the later reliability fixes. They were not
+re-run since, so treat them as a baseline. Run the scripts again to get current numbers.
 
 ### SEBI corpus (`scripts/validate_sebi.py`)
 
@@ -235,10 +254,12 @@ app/
     llm_provider.py        Mock, NVIDIA, OpenAI, and Anthropic providers
     budget.py              Execution budget limits
     timeouter.py           Wall-clock timeout guard
+    numeric.py             Number matching between answers and sources
     validation.py          Structured output validation
     errors.py              Error types and error mapping
 scripts/                   Validation and evaluation scripts
 tests/test_suite.py        Failure-mode test suite
+tests/test_reliability.py  End-to-end tests of the API with scripted LLM output
 data/sebi_corpus/          SEBI policy text files
 sebi_golden_test.jsonl     SEBI validation questions
 ```

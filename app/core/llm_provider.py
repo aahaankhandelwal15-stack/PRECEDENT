@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
@@ -134,6 +135,25 @@ class LLMProvider(ABC):
 class MockLLMProvider(LLMProvider):
     """Mock LLM provider for testing without external calls."""
 
+    @staticmethod
+    def _quote_first_chunk(prompt: str) -> Dict[str, Any]:
+        """Answer with the opening words of the top chunk, cited so it verifies."""
+        match = re.search(r"=== CHUNK 1 \(ID: (.+?)\) ===\n.*\nTEXT: ([^\n]+)", prompt)
+        chunk_id, text = match.groups() if match else ("", "")
+        quote = " ".join(text.split()[:25])
+        return {
+            "answer": f"Mock answer: {quote}",
+            "claims": [{
+                "claim_text": quote,
+                "is_valid": True,
+                "confidence": 0.9,
+                "quoted_span": quote,
+                "chunk_id": chunk_id,
+            }],
+            "refusal": None,
+            "confidence": 0.9,
+        }
+
     async def generate(
         self,
         messages: List[LLMMessage],
@@ -145,12 +165,7 @@ class MockLLMProvider(LLMProvider):
 
         system_prompt = next((m.content for m in messages if m.role == "system"), "")
         if "EXCLUSIVITY CLAUSE" in system_prompt:
-            content = json.dumps({
-                "answer": "Mock answer based on retrieved chunks.",
-                "claims": [],
-                "refusal": None,
-                "confidence": 0.9,
-            })
+            content = json.dumps(self._quote_first_chunk(messages[-1].content))
         else:
             content = "Mock response from Precedent LLM provider."
 

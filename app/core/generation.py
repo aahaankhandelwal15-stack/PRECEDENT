@@ -33,7 +33,12 @@ from app.core.confidence_scorer import compute_confidence_from_generation, shoul
 from app.core.budget import ExecutionBudget
 from app.core.config import settings
 from app.core.errors import ProviderError
-from app.core.retrieval import _build_refusal_response, run_retrieval_pipeline
+from app.core.numeric import extract_numbers, source_number_keys
+from app.core.retrieval import STOP_WORDS, _build_refusal_response, run_retrieval_pipeline
+
+# Confidence multiplier when the answer text contains a number its sources do not.
+NUMERIC_MISMATCH_PENALTY = 0.8
+WITHHELD_NOTICE = "(Part of the generated answer was withheld because it could not be verified.)"
 
 
 @dataclass
@@ -151,8 +156,28 @@ async def run_generation_phase(
             )
 
         # Extract claims and verify them against the retrieved chunks.
-        claims, claim_failures = _extract_and_verify_claims(parsed_response, context)
+        claims, claim_failures, numeric_validations = _extract_and_verify_claims(
+            parsed_response, context
+        )
         verification_failures.extend(claim_failures)
+        verified = [c for c in claims if c.is_valid]
+
+        answer_numbers = _check_numbers(
+            str(answer_candidate), [c.chunk_id for c in verified], context, "answer"
+        )
+        numeric_validations.extend(answer_numbers)
+        bad_numbers = [n["value"] for n in answer_numbers if n["status"] == "unsupported"]
+        if bad_numbers:
+            verification_failures.append({
+                "category": "numeric_mismatch",
+                "message": f"Answer contains numbers not in its cited sources: {bad_numbers}",
+                "retryable": False,
+                "details": {"answer": str(answer_candidate)[:500]},
+            })
+
+        # The prose cannot be trusted once any part fails, so keep only verified claims.
+        if verified and (bad_numbers or len(verified) < len(parsed_response["claims"])):
+            answer_candidate = "\n".join([c.claim_text for c in verified] + [WITHHELD_NOTICE])
 
         confidence_components = compute_confidence_from_generation(
             retrieval_relevance=retrieval_response.retrieval_relevance.score,
@@ -161,6 +186,8 @@ async def run_generation_phase(
             authority_flags=authority_flags,
         )
         final_confidence = confidence_components.final_confidence
+        if bad_numbers:
+            final_confidence *= NUMERIC_MISMATCH_PENALTY
 
         refuse, refusal_cat = should_refuse(
             final_confidence=final_confidence,
@@ -172,7 +199,7 @@ async def run_generation_phase(
             return _build_refusal_result(
                 trace_id, query, sub_questions, retrieval_response,
                 refusal_cat, budget, trace_chunks, trace_failures + verification_failures,
-                final_confidence,
+                final_confidence, claims, numeric_validations, llm_response,
             )
 
         trace = TraceRecord(
@@ -196,6 +223,7 @@ async def run_generation_phase(
             retries=budget.retries,
             failures=trace_failures + verification_failures,
             latency_ms=int(budget.wall_time_ms),
+            numeric_validations=numeric_validations,
         )
 
         result = GenerationResult(
@@ -263,10 +291,11 @@ def _build_generation_context(
 def _extract_and_verify_claims(
     parsed_response: Dict[str, Any],
     context: GenerationContext,
-) -> Tuple[List[ClaimVerificationResult], List[Dict[str, Any]]]:
-    """Extract claims from the generated answer and verify them against chunks."""
+) -> Tuple[List[ClaimVerificationResult], List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Verify each claim's quote and numbers. Returns (claims, failures, numeric checks)."""
     claims = []
     failures = []
+    numeric_validations = []
 
     for claim_data in parsed_response.get("claims", []):
         try:
@@ -280,6 +309,11 @@ def _extract_and_verify_claims(
             )
             try:
                 _verify_quoted_span(claim, context.chunks, context.chunk_ids)
+                checks = _check_numbers(claim.claim_text, [claim.chunk_id], context, "claim")
+                numeric_validations.extend(checks)
+                bad = [n["value"] for n in checks if n["status"] == "unsupported"]
+                if bad:
+                    raise ValueError(f"Numbers not found in cited chunk: {bad}")
             except Exception as e:
                 claim.is_valid = False
                 failures.append({
@@ -305,7 +339,39 @@ def _extract_and_verify_claims(
             "details": {"unverified_claim": uc},
         })
 
-    return claims, failures
+    return claims, failures, numeric_validations
+
+
+def _check_numbers(
+    text: str,
+    chunk_ids: List[str],
+    context: GenerationContext,
+    location: str,
+) -> List[Dict[str, Any]]:
+    """Look up every number in text in the cited chunks, their metadata, or the question."""
+    sources = []
+    for cid, chunk, meta in zip(context.chunk_ids, context.chunks, context.chunk_metadata):
+        if cid in chunk_ids:
+            sources.append(chunk)
+            sources.extend(
+                str(meta[k]) for k in ("version", "effective_from", "effective_until")
+                if meta.get(k)
+            )
+    supported = source_number_keys("\n".join(sources))
+    asked = source_number_keys(context.query)
+    return [
+        {
+            "value": raw,
+            "location": location,
+            "chunk_ids": chunk_ids,
+            "status": (
+                "supported" if key in supported
+                else "from_question" if key in asked
+                else "unsupported"
+            ),
+        }
+        for raw, key in extract_numbers(text)
+    ]
 
 
 def _verify_quoted_span(
@@ -313,42 +379,29 @@ def _verify_quoted_span(
     chunks: List[str],
     chunk_ids: List[str],
 ) -> bool:
-    """Verify the quoted_span exists in a retrieved chunk.
+    """Verify the whole quoted_span exists verbatim in a retrieved chunk.
 
-    If the cited chunk_id is wrong but the span exists in another retrieved
-    chunk, correct claim.chunk_id to that chunk.
+    Case, whitespace, curly quotes, and leading or trailing punctuation are
+    ignored. If the cited chunk_id is wrong but the span exists in another
+    retrieved chunk, correct claim.chunk_id to that chunk.
     """
-    span = (claim.quoted_span or "").strip()
-
     def norm(s):
+        s = s.translate(str.maketrans("“”‘’", "\"\"''"))
         return re.sub(r"\s+", " ", s).strip().lower()
 
-    candidates = [span]
-    trimmed = span.rstrip()
-    if trimmed.endswith("...") or trimmed.endswith("…"):
-        candidates.append(trimmed.rstrip(".").rstrip("…").rstrip())
-    if len(span) > 60:
-        candidates.append(span[:60])
-    ncandidates = [norm(c) for c in candidates if c]
+    span = norm(claim.quoted_span).strip(" \"'.,;:…")
+    # A stray word matches almost any chunk and proves nothing.
+    if len([w for w in re.findall(r"\w+", span) if w not in STOP_WORDS]) < 2:
+        raise ValueError(f"Quoted span is too short to support a claim: '{span}'")
 
-    # 1. Cited chunk
-    for i, cid in enumerate(chunk_ids):
-        if cid == claim.chunk_id:
-            nct = norm(chunks[i])
-            if any(nc and nc in nct for nc in ncandidates):
-                return True
-            break
+    pattern = re.compile(r"(?<!\w)" + re.escape(span) + r"(?!\w)")
+    ordered = sorted(zip(chunk_ids, chunks), key=lambda c: c[0] != claim.chunk_id)
+    for cid, text in ordered:
+        if pattern.search(norm(text)):
+            claim.chunk_id = cid
+            return True
 
-    # 2. Any retrieved chunk (correct misattribution)
-    for nc in ncandidates:
-        if not nc:
-            continue
-        for i, ct in enumerate(chunks):
-            if nc in norm(ct):
-                claim.chunk_id = chunk_ids[i]
-                return True
-
-    raise ValueError(f"Quoted span not found in any retrieved chunk: '{span[:100]}...'")
+    raise ValueError(f"Quoted span not found in any retrieved chunk: '{span[:100]}'")
 
 
 def _build_refusal_result(
@@ -361,31 +414,36 @@ def _build_refusal_result(
     trace_chunks: List[Dict[str, Any]],
     trace_failures: List[Dict[str, Any]],
     final_confidence: float = 0.0,
+    claims: Optional[List[ClaimVerificationResult]] = None,
+    numeric_validations: Optional[List[Dict[str, Any]]] = None,
+    llm_response: Optional[LLMResponse] = None,
 ) -> Tuple[GenerationResult, TraceRecord]:
     """Build a refusal result with trace."""
     refusal_response = _build_refusal_response(refusal_category, trace_id)
+    claim_dicts = [_claim_to_dict(c) for c in claims or []]
 
     trace = TraceRecord(
         trace_id=trace_id,
         query_text=query,
         sub_questions=[sq.question for sq in sub_questions],
         chunk_results=trace_chunks,
-        claims=[],
+        claims=claim_dicts,
         confidence_inputs={
             "retrieval_relevance": retrieval_response.retrieval_relevance.score,
             "evidence_sufficiency": retrieval_response.evidence_sufficiency.score,
-            "claim_verifications": [],
+            "claim_verifications": claim_dicts,
             "authority_flags": retrieval_response.authority_flags,
         },
         final_confidence=final_confidence,
         outcome=Outcome(f"refused_{refusal_category.value}"),
         refusal_category=refusal_category,
         execution_budget=budget.to_dict(),
-        provider="mock",
-        model="retrieval_pipeline_v1",
+        provider=llm_response.provider if llm_response else "mock",
+        model=llm_response.model if llm_response else "retrieval_pipeline_v1",
         retries=budget.retries,
         failures=trace_failures,
         latency_ms=int(budget.wall_time_ms),
+        numeric_validations=numeric_validations or [],
     )
 
     result = GenerationResult(
@@ -470,7 +528,9 @@ def _merge_traces(retrieval_trace: TraceRecord, generation_trace: TraceRecord) -
         sub_questions=generation_trace.sub_questions,
         chunk_results=retrieval_trace.chunk_results + generation_trace.chunk_results,
         claims=generation_trace.claims,
-        confidence_inputs=generation_trace.confidence_inputs,
+        confidence_inputs={
+            **retrieval_trace.confidence_inputs, **generation_trace.confidence_inputs
+        },
         final_confidence=generation_trace.final_confidence,
         outcome=generation_trace.outcome,
         refusal_category=generation_trace.refusal_category,
